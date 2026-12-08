@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Führerschein</title>
-<meta name="claude:search" content="Ein interaktives Lernspiel in drei Stufen (ohne Vorerfahrung, Grundkenntnisse, Fortgeschritten) zu den Grundlagen der künstlichen Intelligenz. Ein kleines Auto fährt über eine Landkarte mit Verkehrsschildern durch neun Fahrstunden: was KI ist, wie Maschinen lernen, wie Sprachmodelle funktionieren, Halluzinationen, Datenschutz, Bias, EU AI Act, KI im Arbeitsalltag und Prompting. Mit vielen interaktiven Erklär-Grafiken, Mini-Spielen, einem KI-Lexikon, einer Theorieprüfung und einem spielerischen Führerschein.">
+<meta name="claude:search" content="Ein interaktives Lernspiel für Erwachsene in drei Stufen (ohne Vorerfahrung, Grundkenntnisse, Fortgeschritten) und für Kinder von 6 bis 14 Jahren zu den Grundlagen der künstlichen Intelligenz. Ein kleines Auto fährt über eine Landkarte mit Verkehrsschildern durch neun Fahrstunden: was KI ist, wie Maschinen lernen, wie Sprachmodelle funktionieren, Halluzinationen, Datenschutz, Bias, EU AI Act, KI im Arbeitsalltag und Prompting. Mit vielen interaktiven Erklär-Grafiken, Mini-Spielen, einem KI-Lexikon, einer Theorieprüfung und einem spielerischen Führerschein.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -363,6 +363,31 @@ body{position:relative}
 .seql li.on{color:var(--ink);background:var(--okbg)}
 .seql li.on>b{background:var(--ok);color:#fff}
 .seql li small{font-size:15px}
+
+/* ---------- Kinder-Modus ---------- */
+.rd{grid-column:2;justify-self:start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;color:#1d4ed8;font:inherit;font-weight:700;padding:8px 16px;min-height:44px;cursor:pointer}
+.rd:disabled{opacity:.75;cursor:default}
+.lvtabs{margin-bottom:16px}
+.lvtabs .tab{font-size:17px;padding:10px 16px}
+.kidnote{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.learn .big{font-size:1.2em;font-weight:600}
+.kid1 .learn p,.kid1 .learn li,.kid1 .q,.kid1 .bub,.kid1 .opt,.kid1 .chip,.kid1 .fb,.kid1 .cmp p{font-size:20px}
+.kid1 .learn h3{font-size:30px}
+.kid1 .learn p.big{font-size:24px}
+.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:8px}
+.ktc{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border-radius:14px;padding:12px}
+.emo{font-size:44px;line-height:1}
+.emo.s{font-size:26px;vertical-align:-4px}
+.ktc .seg button.on{background:var(--blue);color:#fff}
+.fk svg{width:100%;max-width:620px;display:block;border-radius:14px}
+.fk .hs{cursor:pointer;outline:none}
+.fk .hs:focus-visible{stroke:#1d4ed8;stroke-width:3}
+.fdl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600;margin:6px 0 12px}
+.fdl .dt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.feed{display:grid;gap:8px}
+.fdc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;border-left:6px solid}
+.fdc small{display:block;color:var(--mut)}
+@media(max-width:480px){.fdc{grid-template-columns:auto minmax(0,1fr)}.fdc .btn{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -376,7 +401,7 @@ body{position:relative}
 </header>
 
 <main id="view"><p class="band">Das Spiel wird geladen …</p></main>
-<footer class="foot">Ein Lernspiel zu den Grundlagen der KI in drei Stufen. Rechtsstand: Dezember 2026. Dein Fortschritt bleibt nur in diesem Browser gespeichert.</footer>
+<footer class="foot">Ein Lernspiel zu den Grundlagen der KI, für Erwachsene in drei Stufen und für Kinder von 6 bis 14. Rechtsstand: Dezember 2026. Dein Fortschritt bleibt nur in diesem Browser gespeichert.</footer>
 
 <script>
 {
@@ -391,7 +416,7 @@ const mixc=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let GEN=0;const OBS=[];
 const observe=(el,fn)=>{let q=0;const o=new ResizeObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fn()})});o.observe(el);OBS.push(o)};
-const cleanup=()=>{GEN++;while(OBS.length)OBS.pop().disconnect()};
+const cleanup=()=>{GEN++;while(OBS.length)OBS.pop().disconnect();try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}};
 
 /* ================= state ================= */
 const KEY='ki-fuehrerschein-v2';
@@ -595,8 +620,8 @@ const LV=[null,
 const EH=[['Wie gut kennst du dich mit KI aus?',['Ich weiß kaum, wie KI-Sprachmodelle arbeiten.','Ich kenne Begriffe wie Prompt, Modell und Kontext.','Ich weiß, wie Prompt, Kontext und Modellwahl das Ergebnis beeinflussen.']],
 ['Wie oft nutzt du KI?',['Noch nie oder nur mal ausprobiert.','Ab und zu, etwa für Texte oder Zusammenfassungen.','Regelmäßig, mit eigenen Vorlagen oder Assistenten.']],
 ['Was willst du erreichen?',['Verstehen, worum es bei KI überhaupt geht.','KI gezielt für meine eigenen Aufgaben einsetzen.','Lösungen für mich und mein Team bauen und andere anleiten.']]];
-const SS=S=>S.steps.filter(s=>{const l=s.lv||[1,3];return l[0]<=st.lv&&st.lv<=l[1]});
-const TS=S=>S.terms.filter(t=>(t[2]||1)<=st.lv);
+const SS=S=>S.steps.filter(s=>{const l=s.lv||(S.kid?[4,6]:[1,3]);return l[0]<=st.lv&&st.lv<=l[1]});
+const TS=S=>S.terms.filter(t=>(t[2]||(S.kid?4:1))<=st.lv);
 
 /* basic steps advanced players skip: station -> step index -> [min,max] */
 const TAG={1:{2:[1,2],3:[1,2]},4:{3:[1,2]},5:{3:[1,2]},7:{2:[1,2]},8:{3:[1,2]},9:{3:[1,2]}};
@@ -746,7 +771,165 @@ const E3=[
 ['Ein Firmen-Chatbot gibt mit korrekter Quelle eine veraltete Regel wieder. Was ist zu tun?',[['Die Wissensbasis pflegen: veraltete Dokumente entfernen und Verantwortliche festlegen.',1],['Ein anderes Modell wählen.',0],['RAG abschalten.',0]],'RAG ist nur so gut wie seine Dokumente.']];
 EXAM.forEach(q=>q[3]=1);E2.forEach(q=>q[3]=2);E3.forEach(q=>q[3]=3);
 const EXALL=EXAM.concat(E2,E3);
-const examPool=()=>{const by=l=>shuffle(EXALL.filter(q=>q[3]===l));return st.lv<=1?by(1).slice(0,15):shuffle(by(st.lv).slice(0,10).concat(by(st.lv-1).slice(0,5)))};
+const examPool=()=>{if(st.lv>=4)return shuffle(KEX.filter(q=>q[3][0]<=st.lv&&st.lv<=q[3][1])).slice(0,LV[st.lv].nq);const by=l=>shuffle(EXALL.filter(q=>q[3]===l));return st.lv<=1?by(1).slice(0,15):shuffle(by(st.lv).slice(0,10).concat(by(st.lv-1).slice(0,5)))};
+
+
+/* ================= Kinder-Modus ================= */
+[1,2,3].forEach(l=>{LV[l].nq=15;LV[l].need=12});
+LV.push(
+{s:'Kinder 6–8',n:'Erste Schritte',cls:'Junior 1',min:25,sg:['gebot','6+'],kid:1,nq:8,need:6,who:'Du bist 6, 7 oder 8 Jahre alt.',get:'Was KI ist, wie sie lernt, warum sie sich irren kann und was geheim bleibt. Mit Vorlese-Funktion.'},
+{s:'Kinder 9–11',n:'Neugierig auf KI',cls:'Junior 2',min:40,sg:['gebot','9+'],kid:1,nq:10,need:8,who:'Du bist 9, 10 oder 11 Jahre alt.',get:'Wie KI lernt und schreibt, wie du Erfindungen und Fakes erkennst, deine Daten schützt und KI bei den Hausaufgaben schlau nutzt.'},
+{s:'Jugend 12–14',n:'KI durchschauen',cls:'Junior 3',min:55,sg:['gebot','12+'],kid:1,nq:12,need:9,who:'Du bist 12, 13 oder 14 Jahre alt.',get:'Neuronale Netze und Tokens, Deepfakes und Stimmklone, dein Recht am eigenen Bild, Filterblasen und gute Prompts.'});
+const ST=()=>st.lv>=4?KSTATIONS:STATIONS;
+const NSF=()=>ST().length;
+const EXN=()=>st.lv>=4?'Abschluss-Quiz':'Theorieprüfung';
+const NUMW=n=>['Null','Eine','Zwei','Drei','Vier','Fünf','Sechs','Sieben','Acht','Neun','Zehn'][n]||String(n);
+
+const KSTATIONS=[
+{id:1,kid:1,title:'Was ist KI?',sign:['info','KI'],
+ fact:['KI steckt in vielen Dingen, die du jeden Tag benutzt, oft ohne dass man es merkt.',''],
+ terms:[['KI','Kurz für künstliche Intelligenz: Computerprogramme, die aus vielen Beispielen lernen.'],['Programm','Eine Liste von Befehlen, die ein Computer Schritt für Schritt ausführt.'],['Sprachassistent','Ein Programm, mit dem du sprechen kannst und das dir antwortet.'],['Roboter','Eine Maschine, die sich bewegen und Dinge tun kann. Nicht jeder Roboter hat eine KI.',5]],
+ steps:[
+ {lv:[4,4],t:'learn',say:'Hallo! Ich bin Kai. Heute finden wir zusammen heraus, was KI ist.',h:'Ein Computer, der lernt',html:'<p class="big">KI ist ein Computerprogramm, das aus <b>ganz vielen Beispielen</b> lernt.</p><div class="cmp"><div><b>🖥️ Ein normales Programm</b><p>macht genau das, was man ihm sagt. Wie ein Taschenrechner.</p></div><div><b>🧠 Eine KI</b><p>schaut sich viele Beispiele an und findet selbst heraus, wie etwas geht.</p></div></div><p>KI steckt oft unsichtbar im Handy, im Tablet oder im Lautsprecher. Ein Roboter ist etwas anderes: eine Maschine, die sich bewegt. Nicht jeder Roboter hat eine KI.</p>'},
+ {lv:[5,6],t:'learn',say:'Hallo! Ich bin Kai, dein Fahrlehrer. Los geht’s mit der wichtigsten Frage: Was ist KI eigentlich?',h:'Was ist künstliche Intelligenz?',html:'<p>Künstliche Intelligenz, kurz <b>KI</b>, nennt man Computerprogramme, die Aufgaben lösen, für die wir Menschen nachdenken müssen: Sprache verstehen, Bilder erkennen, Texte schreiben.</p><div class="cmp"><div><b>🔧 Normales Programm</b><p>Ein Mensch schreibt alle Regeln vor. Der Taschenrechner rechnet 2 + 2 immer gleich, aber er kann nichts dazulernen.</p></div><div><b>🧠 KI</b><p>Niemand schreibt alle Regeln vor. Die KI lernt aus Millionen von Beispielen, etwa wie man Deutsch ins Englische übersetzt.</p></div></div><p>Wichtig: Eine KI ist nicht lebendig. Sie hat keine Gefühle und weiß nicht wirklich, was sie sagt, auch wenn es manchmal so wirkt.</p>'},
+ {lv:[4,4],t:'sort',say:'Wo steckt eine KI drin? Tippe erst eine Karte an und dann das passende Feld.',q:'Mit KI oder ohne KI?',
+  buckets:[{id:'k',label:'Mit KI',sub:'lernt aus Beispielen',sg:['info','KI']},{id:'o',label:'Ohne KI',sub:'macht immer das Gleiche'}],
+  items:[['🔊 Ein Lautsprecher, der auf Fragen antwortet','k','Er versteht deine Sprache. Das hat er mit KI gelernt.'],['💡 Ein Lichtschalter','o','Der macht nur an und aus. Dafür braucht es keine KI.'],['📱 Ein Handy, das dein Gesicht erkennt','k','Gesichter erkennen hat das Handy aus vielen Beispielen gelernt.'],['🔔 Eine Fahrradklingel','o','Die klingelt einfach. Ganz ohne KI.']]},
+ {lv:[5,6],t:'sort',say:'Wo steckt KI drin? Manchmal ist das gar nicht so leicht.',q:'Mit KI oder ohne KI?',
+  buckets:[{id:'k',label:'Mit KI',sub:'hat aus Beispielen gelernt',sg:['info','KI']},{id:'o',label:'Ohne KI',sub:'folgt festen Regeln'}],
+  items:[['🔊 Sprachassistent, der Fragen beantwortet','k','Sprache verstehen und antworten lernt er mit KI.'],['🧮 Taschenrechner','o','Er rechnet nach festen Regeln und lernt nichts dazu.'],['🎬 Video-App, die dir neue Videos vorschlägt','k','Eine KI sagt vorher, was dich interessieren könnte.'],['⏰ Wecker','o','Er klingelt zur eingestellten Zeit. Keine KI nötig.'],['🌍 Übersetzer-App','k','Übersetzen hat sie aus Millionen Beispieltexten gelernt.'],['📱 Handy, das dein Gesicht erkennt','k','Gesichtserkennung ist eine typische KI-Aufgabe.']]},
+ {lv:[6,6],t:'learn',w:'timeline',say:'KI ist älter, als viele denken. Mach eine Zeitreise!',h:'Seit wann gibt es KI?',html:'<p>Die Idee ist schon über 70 Jahre alt. Lange konnten Computer aber nur feste Regeln abarbeiten. Erst seit es riesige Datenmengen und schnelle Rechner gibt, lernt KI richtig gut. Tippe dich durch die Geschichte:</p>'},
+ {lv:[4,5],t:'mc',say:'Eine Frage zum Schluss.',q:'Hat eine KI Gefühle?',
+  opts:[['Ja, sie ist manchmal traurig.',0,'Eine KI kann so schreiben, als wäre sie traurig. Fühlen kann sie aber nichts.'],['Nein. Sie kann nur so tun, als ob.',1,'Genau! Eine KI ist ein Computerprogramm. Sie hat keine Gefühle, auch wenn sie freundlich klingt.'],['Nur wenn sie in einem Roboter steckt.',0,'Auch dann nicht. Ein Roboter ist eine Maschine.']]},
+ {lv:[6,6],t:'mc',say:'Eine Frage zum Schluss.',q:'Ein Chatbot schreibt dir: „Ich bin heute total müde.“ Was stimmt?',
+  opts:[['Er braucht dringend eine Pause.',0,'Ein Computerprogramm wird nicht müde.'],['Er hat gelernt, wie Menschen schreiben. Müde sein kann er nicht.',1,'Richtig. Chatbots ahmen menschliche Sprache nach. Gefühle, Müdigkeit oder Meinungen haben sie nicht.'],['Er ist ein Mensch, der heimlich mitschreibt.',0,'Nein, die Antworten berechnet ein Programm.']]}
+ ]},
+{id:2,kid:1,title:'Wie lernt KI?',sign:['gebot','?'],
+ fact:['Damit eine KI Katzen erkennt, braucht sie oft Tausende Katzenbilder. Einem Kind reichen ein paar Katzen.',''],
+ terms:[['Trainingsdaten','Die vielen Beispiele, aus denen eine KI lernt.'],['Lernen (bei KI)','Die KI rät, prüft ihre Fehler und verbessert sich, immer wieder.'],['Modell','Das, was beim Lernen herauskommt: das fertig trainierte Programm.',5],['Neuronales Netz','Viele verbundene Rechenknoten, grob vom Gehirn abgeschaut. Damit lernen die meisten heutigen KIs.',6]],
+ steps:[
+ {lv:[4,6],t:'learn',say:'Wie lernt eigentlich ein Computer? Fast so wie du!',h:'Lernen mit Beispielen',html:'<p>Wie hast du gelernt, was ein Hund ist? Jemand hat dir viele Hunde gezeigt: 🐕 🐩 🦮 große und kleine, braune und weiße.</p><p>Genauso lernt eine KI. Man zeigt ihr <b>ganz viele Beispiele</b>. Daraus findet sie heraus, woran man etwas erkennt. Probier es aus und bring Robo etwas bei!</p>'},
+ {lv:[4,5],t:'kteach',say:'Robo kennt noch kein Obst und kein Gemüse. Zeig es ihm!'},
+ {lv:[5,5],t:'learn',w:'fruit',say:'Jetzt schauen wir einer echten Lern-Maschine zu.',h:'Im Lern-Labor',html:'<p>Eine KI lernt in Runden: Sie rät, zählt ihre Fehler und verbessert sich ein kleines bisschen. Das wiederholt sie sehr oft. Hier lernt ein Modell, Äpfel und Birnen nach ihrer Größe zu unterscheiden. Drück auf „Automatisch trainieren“ und schau, wie die Trennlinie wandert.</p>'},
+ {lv:[6,6],t:'learn',w:'fruit',say:'Wir schauen einer Lern-Maschine bei der Arbeit zu.',h:'Lernen in Runden',html:'<p>Beim Training rät das Modell, misst seinen Fehler und verstellt seine inneren Zahlen, die <b>Gewichte</b>, ein kleines Stück in die richtige Richtung. Das wiederholt es Tausende Male. Hier lernt ein Modell, Äpfel und Birnen nach Breite und Höhe zu trennen. Trainiere es und füge eigene Früchte hinzu.</p>'},
+ {lv:[4,5],t:'learn',w:'digits',say:'Jetzt bist du dran: Male eine Zahl!',h:'Male eine Zahl',html:'<p>Tippe die Kästchen an und male eine <b>0, 1, 4 oder 7</b>. Die KI rät, welche Zahl du gemalt hast. Was passiert, wenn du ein bisschen krakelig malst?</p>'},
+ {lv:[6,6],t:'learn',w:'digits',say:'Und so sieht ein neuronales Netz aus.',h:'Ein neuronales Netz erkennt Zahlen',html:'<p>Ein <b>neuronales Netz</b> ist grob vom Gehirn abgeschaut: viele kleine Rechenknoten in Schichten, die miteinander verbunden sind. Jede Verbindung hat ein Gewicht. Beim Training werden die Gewichte so lange verstellt, bis das Netz die Beispiele richtig erkennt. Zeichne eine Ziffer und schau, welcher Ausgang aufleuchtet:</p>'},
+ {lv:[4,6],t:'mc',say:'Denk mal mit Robo mit.',q:'Robo soll Katzen erkennen. Man zeigt ihm aber nur schwarze Katzen. Was passiert, wenn er eine weiße Katze sieht?',
+  opts:[['Robo erkennt sie vielleicht nicht, weil er so eine noch nie gesehen hat.',1,'Genau! Eine KI kann nur so gut sein wie ihre Beispiele. Darum braucht sie viele verschiedene.'],['Robo erkennt sie sofort.',0,'Leider nicht. Robo kennt nur schwarze Katzen.'],['Robo wird selbst weiß.',0,'Lustige Idee, aber nein.']]},
+ {lv:[6,6],t:'mc',say:'Noch eine Frage zum Lernen.',q:'Woher hat ein Chatbot sein Wissen?',
+  opts:[['Aus riesigen Mengen Text, die er im Training gelesen hat, auch aus dem Internet.',1,'Richtig. Darum steckt darin viel Wissen, aber auch Fehler und Vorurteile aus diesen Texten.'],['Er schaut bei jeder Frage in einem Lexikon nach, das immer stimmt.',0,'Ein normaler Chatbot hat kein fehlerfreies Lexikon. Er hat Muster aus Texten gelernt.'],['Er denkt sich alles selbst aus.',0,'Er hat aus Texten gelernt. Manchmal erfindet er aber tatsächlich etwas, dazu später mehr.']]}
+ ]},
+{id:3,kid:1,title:'Wie Chatbots schreiben',sign:['prio','Aa'],
+ fact:['Ein großes Sprachmodell hat beim Training mehr Text gelesen, als ein Mensch in tausend Leben lesen könnte.',''],
+ terms:[['Chatbot','Ein Programm, mit dem man schreiben kann wie mit einem Menschen.'],['Sprachmodell','Die KI in einem Chatbot. Sie berechnet, welches Wort wahrscheinlich als Nächstes kommt.',5],['Wahrscheinlich','Etwas, das sehr oft so passiert. Wahrscheinlich heißt aber nicht sicher.',5],['Token','Ein Textstück, oft ein Wort oder ein Teil davon. In Tokens zerlegt ein Sprachmodell jeden Text.',6]],
+ steps:[
+ {lv:[4,4],t:'learn',say:'Wie schreibt ein Chatbot so schnell? Das Geheimnis ist ein Ratespiel.',h:'Der Wörter-Rate-Meister',html:'<p>Ein <b>Chatbot</b> ist eine KI, mit der man schreiben kann. Er hat unglaublich viele Texte gelesen.</p><p>Wenn er antwortet, rät er immer das nächste Wort: Welches passt am besten? Dann das nächste. Und das nächste. Spiel mit und rate wie ein Chatbot!</p>'},
+ {lv:[5,6],t:'learn',say:'Wie schreibt ein Chatbot? Es ist ein riesiges Ratespiel.',h:'Ein Wort nach dem anderen',html:'<p>In einem Chatbot steckt ein <b>Sprachmodell</b>. Es hat im Training riesige Mengen Text gelesen und dabei gelernt, welche Wörter oft zusammen vorkommen.</p><p>Wenn es antwortet, berechnet es für jedes mögliche nächste Wort, wie <b>wahrscheinlich</b> es ist, und wählt eines aus. Dann kommt das nächste Wort, und so weiter. Das Modell versteht dabei nicht wie ein Mensch. Es ist ein sehr, sehr guter Muster-Erkenner.</p>'},
+ {lv:[4,4],t:'next',notemp:1,say:'Rate wie ein Chatbot: Welches Wort kommt als Nächstes?',rounds:[
+  {c:'Es war einmal eine',o:[['Prinzessin',38],['Hexe',22],['Königin',18],['Zahnbürste',.2]],n:'Viele Märchen fangen so an. Der Chatbot hat diesen Anfang ganz oft gelesen.'},
+  {c:'Nach dem Essen putze ich mir die',o:[['Zähne',71],['Nase',6],['Schuhe',3],['Wolken',.1]],n:'„Zähne“ kommt nach diesem Satzanfang am häufigsten. Darum wählt der Chatbot es.'}]},
+ {lv:[5,6],t:'next',say:'Rate wie ein Sprachmodell: Welches Wort hält es für am wahrscheinlichsten?',rounds:[
+  {c:'Es war einmal eine',o:[['Prinzessin',38],['Hexe',22],['Königin',18],['Zahnbürste',.2]],n:'Viele Märchen fangen so an. Das Modell hat diesen Anfang in unzähligen Geschichten gelesen.'},
+  {c:'Nach dem Essen putze ich mir die',o:[['Zähne',71],['Nase',6],['Schuhe',3],['Wolken',.1]],n:'„Zähne“ kommt nach diesem Satzanfang am häufigsten. „Wolken“ wäre möglich, aber sehr unwahrscheinlich.'},
+  {c:'Die Hauptstadt von Australien ist',o:[['Canberra',55],['Sydney',30],['Melbourne',11],['Wien',.2]],n:'Sydney steht viel öfter in Texten als Canberra und bekommt deshalb eine hohe Wahrscheinlichkeit, obwohl es falsch ist. <b>Wahrscheinlich ist nicht dasselbe wie wahr.</b> So entstehen Fehler.'}]},
+ {lv:[6,6],t:'learn',w:'tokens',say:'Ein Blick in die Maschine: So zerlegt ein Sprachmodell deinen Text.',h:'Text in Stücken',html:'<p>Ein Sprachmodell liest nicht Buchstabe für Buchstabe und auch nicht immer ganze Wörter. Es zerlegt Text in Stücke, die <b>Tokens</b> heißen. Häufige Wörter sind ein Token, seltene werden in mehrere Teile zerschnitten. Jedes Token wird dann in Zahlen umgerechnet, denn rechnen kann der Computer.</p>'},
+ {lv:[4,6],t:'mc',say:'Was meinst du?',q:'Weiß ein Chatbot wirklich, was er schreibt?',
+  opts:[['Nein. Er rät sehr geschickt, welche Wörter gut zusammenpassen.',1,'Richtig! Darum klingt er oft klug, kann aber trotzdem Unsinn schreiben.'],['Ja, er versteht alles genau wie ein Mensch.',0,'Er erkennt Muster in Wörtern. Verstehen wie ein Mensch kann er nicht.'],['Ja, aber nur nachts.',0,'Ein Chatbot funktioniert Tag und Nacht gleich.']]}
+ ]},
+{id:4,kid:1,title:'KI kann sich irren',sign:['warn','!'],
+ fact:['Profis prüfen wichtige Infos immer in einer zweiten Quelle. Das kannst du auch!',''],
+ terms:[['Halluzination','Wenn eine KI etwas erfindet und dabei ganz sicher klingt.'],['Quelle','Woher eine Information stammt, zum Beispiel ein Buch, ein Lexikon oder eine Nachrichtenseite.',5],['Faktencheck','Nachprüfen, ob eine Behauptung stimmt, mit Hilfe von zuverlässigen Quellen.',6]],
+ steps:[
+ {lv:[4,4],t:'learn',say:'Achtung, jetzt wird’s spannend: Auch KI macht Fehler!',h:'Auch KI macht Fehler',html:'<p class="big">Manchmal erzählt eine KI Dinge, die <b>nicht stimmen</b>. Sie klingt dabei aber ganz sicher. 🌀</p><p>Das nennt man <b>Halluzinieren</b>. Darum gilt: Wenn dir etwas komisch vorkommt, frag einen Erwachsenen oder schau in einem Buch nach.</p>'},
+ {lv:[5,6],t:'learn',say:'Jetzt wird’s spannend: Chatbots erfinden manchmal Dinge.',h:'Wenn KI sich etwas ausdenkt',html:'<p>Weil ein Chatbot Wörter rät, kann er Dinge <b>erfinden</b>: falsche Zahlen, Bücher, die es nicht gibt, oder Tiere mit erfundenen Fähigkeiten. Das heißt <b>Halluzination</b>.</p><p>Gemein ist: Die falschen Sätze klingen genauso sicher wie die richtigen. Darum schaust du bei wichtigen Dingen in einer <b>zweiten Quelle</b> nach, zum Beispiel in einem Kinderlexikon, im Schulbuch oder auf einer guten Kinder-Webseite.</p>'},
+ {lv:[4,4],t:'hallu',say:'Werde KI-Detektiv! Zwei Sätze sind ausgedacht. Tippe sie an.',prompt:'Erzähl mir etwas über Elefanten.',sents:[['Elefanten sind sehr groß und grau.',0],['Elefanten trinken mit ihrem Rüssel.',0],['Elefanten können so hoch springen wie ein Haus.',1,'Elefanten können gar nicht springen. Dafür sind sie viel zu schwer.'],['Elefanten essen am liebsten Pizza mit Käse.',1,'Elefanten fressen Gras, Blätter, Früchte und Rinde. Pizza gibt es für sie nicht.']]},
+ {lv:[5,6],t:'hallu',say:'Werde KI-Detektiv! Drei Sätze sind erfunden. Findest du sie?',prompt:'Erzähl mir etwas über Elefanten.',sents:[['Afrikanische Elefanten sind die größten Landtiere der Welt.',0],['Mit ihrem Rüssel können Elefanten trinken, riechen und Dinge greifen.',0],['Elefanten können bis zu fünf Meter hoch springen.',1,'Elefanten können gar nicht springen, dafür sind sie zu schwer. Die KI behauptet es trotzdem ganz sicher.'],['Elefanten verständigen sich auch mit sehr tiefen Tönen, die Menschen nicht hören können.',0],['Der berühmte Elefant „Rüssel-Rudi“ lebte 214 Jahre lang im Berliner Zoo.',1,'Diesen Elefanten gibt es nicht. Erfundene Namen und genaue Zahlen klingen glaubwürdig. Elefanten werden etwa 60 bis 70 Jahre alt.'],['Eine Studie aus dem Jahr 2019 hat bewiesen, dass Elefanten Angst vor Mäusen haben.',1,'Diese Studie ist erfunden. KI denkt sich gern Studien aus, weil das schlau klingt. Immer nachprüfen!'],['Elefanten haben ein sehr gutes Gedächtnis.',0]]},
+ {lv:[4,5],t:'mc',say:'Was würdest du tun?',q:'Die KI erzählt dir etwas Spannendes. Du bist nicht sicher, ob es stimmt. Was machst du?',
+  opts:[['Ich frage einen Erwachsenen oder schaue in einem Buch nach.',1,'Super! So machen es auch Profis: in einer zweiten Quelle nachschauen.'],['Ich glaube es einfach.',0,'Lieber nicht. Die KI kann sich irren, auch wenn sie sicher klingt.'],['Ich erzähle es sofort allen weiter.',0,'Dann würde sich ein Fehler verbreiten. Erst prüfen, dann erzählen.']]},
+ {lv:[6,6],t:'mc',say:'Ein Fall aus der Schule.',q:'Für dein Referat nennt dir ein Chatbot eine Zahl und eine Quelle dazu. Was ist am klügsten?',
+  opts:[['Übernehmen. Mit Quelle stimmt es ja.',0,'Chatbots erfinden manchmal auch Quellen, die echt aussehen.'],['Die Quelle selbst suchen und prüfen, ob dort wirklich diese Zahl steht.',1,'Richtig. Das ist ein Faktencheck. Wenn du die Quelle nicht findest, nimm die Zahl nicht.'],['Den Chatbot fragen, ob er sicher ist.',0,'Darauf antwortet er oft einfach „Ja“. Das beweist nichts.']]}
+ ]},
+{id:5,kid:1,title:'Deine Daten gehören dir',sign:['verbot',''],
+ fact:['Ein gutes Passwort ist lang und geheim. Nicht mal deine beste Freundin oder dein bester Freund kennt es.',''],
+ terms:[['Persönliche Daten','Alles, was zeigt, wer du bist: Name, Adresse, Telefonnummer, Fotos, Schule.'],['Passwort','Ein geheimes Wort, das deine Konten schützt. Es gehört nur dir.'],['Datenschutz','Regeln, die deine persönlichen Daten schützen. In Europa gilt dafür die DSGVO.',5],['Recht am eigenen Bild','Jeder Mensch darf selbst entscheiden, ob Fotos von ihm veröffentlicht werden.',6]],
+ steps:[
+ {lv:[4,4],t:'learn',say:'Psst! Jetzt geht es um Geheimnisse.',h:'Psst, geheim! 🔒',html:'<p class="big">Manche Dinge sind nur für dich und deine Familie.</p><p>Dein ganzer Name, wo du wohnst, deine Telefonnummer, deine Passwörter und Fotos von dir: Die schreibst du <b>keiner KI und keiner App</b>.</p><p>Und bevor du eine KI-App benutzt: Frag immer zuerst deine Eltern.</p>'},
+ {lv:[5,6],t:'learn',say:'Wohin geht eigentlich, was du in einen Chatbot tippst?',h:'Was mit deinen Eingaben passiert',html:'<p>Was du in einen Chatbot tippst, wird an die Computer der Firma geschickt, die ihn betreibt. Dort wird es oft gespeichert, und manchmal wird damit sogar die KI weiter trainiert. Was einmal im Internet ist, bekommst du nur schwer zurück.</p><p><b>Darum: keine persönlichen Daten.</b> Also kein ganzer Name, keine Adresse, keine Telefonnummer, keine Passwörter, keine Fotos von dir oder anderen.</p><p>Und: Viele KI-Apps haben ein Mindestalter. Frag deine Eltern, bevor du eine benutzt.</p>'},
+ {lv:[4,4],t:'sort',say:'Was darf in den Chat, und was bleibt geheim?',q:'Darf das in den Chat?',
+  buckets:[{id:'ok',label:'Okay',sub:'darfst du fragen',sg:['gebot','✓']},{id:'g',label:'Geheim',sub:'bleibt bei dir',sg:['warn','!']}],
+  items:[['Warum ist der Himmel blau?','ok','Eine tolle Frage! Da ist nichts Geheimes dabei.'],['Meine Adresse','g','Wo du wohnst, bleibt geheim.'],['Mein Lieblingstier ist der Fuchs.','ok','Das verrät nicht, wer du bist. Kein Problem.'],['Mein Passwort','g','Passwörter verrätst du niemandem, auch keiner KI.']]},
+ {lv:[5,6],t:'sort',say:'Sortiere: Was ist harmlos, was bleibt geheim?',q:'Darf das in den Chat?',
+  buckets:[{id:'ok',label:'Okay',sub:'harmlos',sg:['gebot','✓']},{id:'g',label:'Geheim',sub:'persönliche Daten',sg:['warn','!']}],
+  items:[['Erklär mir Bruchrechnen mit einem Beispiel.','ok','Perfekt, da ist nichts Persönliches drin.'],['Name meiner Schule und meiner Klasse','g','Damit kann man herausfinden, wo du jeden Tag bist.'],['Ein Foto von mir und meiner Freundin','g','Fotos sind persönliche Daten, auch die von anderen. Die dürfen mitentscheiden.'],['Hilf mir, ein Gedicht über den Herbst zu schreiben.','ok','Gute Idee, solange du danach selbst weiterdichtest.'],['Meine Handynummer','g','Die geben wir nicht heraus.'],['Mein vollständiger Name und mein Geburtstag','g','Zusammen verraten sie genau, wer du bist.']]},
+ {lv:[6,6],t:'learn',say:'Für dich wird es jetzt etwas rechtlicher. Keine Sorge, es ist wichtig.',h:'Fotos, Rechte und deine Daten',html:'<div class="cmp"><div><b>📷 Recht am eigenen Bild</b><p>Jeder Mensch darf selbst entscheiden, ob Fotos von ihm veröffentlicht werden. Fotos von anderen lädst du also nicht einfach hoch und lässt sie auch nicht von einer KI verändern. Erst fragen!</p></div><div><b>🇪🇺 Datenschutz in Europa</b><p>Die Datenschutz-Grundverordnung (DSGVO) schützt deine Daten. Du darfst zum Beispiel erfahren, was eine Firma über dich gespeichert hat, und verlangen, dass sie es löscht.</p></div></div><p>Vorsicht bei Apps, die Fotos „lustig verändern“: Dabei gibst du dein Gesicht an eine Firma. Lies nach, was mit deinen Bildern passiert, oder frag deine Eltern.</p>'},
+ {lv:[4,6],t:'mc',say:'Was würdest du tun?',q:'Eine App schreibt: „Verrate mir deine Adresse, dann schicke ich dir ein Geschenk!“ Was tust du?',
+  opts:[['Ich schreibe sie hin. Geschenke sind toll!',0,'Vorsicht! So versuchen Betrüger, an Daten zu kommen.'],['Ich verrate sie nicht und sage meinen Eltern Bescheid.',1,'Genau richtig! Deine Adresse bleibt geheim, und deine Eltern wissen Bescheid.'],['Ich schreibe die Adresse von meiner Oma.',0,'Auch die Adresse deiner Oma ist geheim.']]}
+ ]},
+{id:6,kid:1,title:'Echt oder Fake?',sign:['warn','?'],
+ fact:['Erst denken, dann teilen: Wer Fakes weiterschickt, hilft ihnen, sich zu verbreiten.',''],
+ terms:[['Fake','Etwas Gefälschtes, das echt aussehen soll.'],['Deepfake','Ein mit KI gefälschtes Video, Bild oder eine Stimme von einem echten Menschen.',5],['Stimmklon','Eine von KI nachgemachte Stimme, die wie ein echter Mensch klingt.',6]],
+ steps:[
+ {lv:[4,4],t:'learn',say:'KI kann malen! Aber sie macht dabei Fehler. Werde Fake-Detektiv!',h:'KI kann Bilder malen',html:'<p class="big">Eine KI kann Bilder malen, die aussehen wie echte Fotos. 🎨</p><p>Manche sind so gut, dass man den Unterschied kaum sieht. Oft macht die KI aber kleine Fehler. Findest du sie?</p>'},
+ {lv:[5,6],t:'learn',say:'KI kann Bilder, Stimmen und Videos fälschen. Lern, wie du Fakes entlarvst.',h:'Bilder, Stimmen und Videos aus der KI',html:'<p>KI kann Bilder, Stimmen und sogar Videos erzeugen, die völlig echt wirken. Gefälschte Videos oder Bilder von echten Menschen heißen <b>Deepfakes</b>.</p><p>Manche KI-Bilder haben verräterische Fehler. Aber Vorsicht: Die KI wird immer besser, und viele Fakes kann man mit bloßem Auge nicht mehr erkennen. Dann helfen nur noch Fragen wie: Wer hat das gepostet, und berichten auch seriöse Nachrichten darüber? Erst mal üben:</p>'},
+ {lv:[4,6],t:'fake',say:'In diesem KI-Bild stecken vier Fehler. Tippe sie an!'},
+ {lv:[5,6],t:'learn',say:'Diese vier Fragen helfen dir immer, auch wenn du keinen Fehler im Bild findest.',h:'Deine Fake-Checkliste',html:'<ol class="loop"><li><b>Wer hat es gepostet?</b>Eine bekannte Zeitung oder ein Konto, das du nicht kennst?</li><li><b>Berichten auch andere?</b>Steht es auch bei Nachrichten für Kinder oder in der Zeitung?</li><li><b>Ist es zu verrückt?</b>Was unglaublich wirkt, ist oft wirklich nicht wahr.</li><li><b>Erst denken, dann teilen</b>Im Zweifel nicht weiterschicken.</li></ol>'},
+ {lv:[6,6],t:'learn',say:'Jetzt wird es ernst. Das solltest du unbedingt wissen.',h:'Stimmklone und Deepfakes von echten Menschen',html:'<div class="cmp"><div><b>📞 Gefälschte Anrufe</b><p>Mit wenigen Sekunden Aufnahme kann KI eine Stimme nachmachen. Betrüger nutzen das: Sie rufen an und klingen wie ein Familienmitglied in Not. Tipp: Vereinbart in der Familie ein geheimes Codewort und ruft im Zweifel auf der bekannten Nummer zurück.</p></div><div><b>🚫 Fakes von Mitschülern</b><p>Gefälschte Bilder oder Videos von anderen zu machen oder zu teilen ist Mobbing und kann strafbar sein. Wenn dir so etwas passiert: nicht antworten, Screenshots machen und einem Erwachsenen Bescheid sagen.</p></div></div><p>Hilfe bekommst du auch anonym und kostenlos bei der <b>Nummer gegen Kummer: 116 111</b>.</p>'},
+ {lv:[4,5],t:'mc',say:'Was denkst du?',q:'Du siehst ein Foto von einem Hai, der durch eine Einkaufsstraße schwimmt. Was denkst du?',
+  opts:[['Das ist echt. Es ist ja ein Foto.',0,'Fotos können mit KI gefälscht sein, besonders wenn sie so verrückt aussehen.'],['Das ist bestimmt ein Fake. Ich frage einen Erwachsenen.',1,'Super Detektiv-Arbeit! Was zu verrückt aussieht, ist oft gefälscht.'],['Ich schicke es schnell allen meinen Freunden.',0,'Lieber nicht. So verbreiten sich Fakes.']]},
+ {lv:[6,6],t:'mc',say:'Ein Fall, der leider wirklich vorkommt.',q:'Deine Mutter bekommt einen Anruf. Eine Stimme wie deine sagt, du hattest einen Unfall und brauchst sofort Geld. Was hilft am besten?',
+  opts:[['Schnell das Geld überweisen.',0,'Genau darauf setzen Betrüger: Zeitdruck und Angst.'],['Auflegen und dich auf deiner bekannten Nummer anrufen oder nach dem Familien-Codewort fragen.',1,'Richtig. Ein Rückruf oder ein Codewort entlarvt den Stimmklon.'],['Die Stimme klingt echt, also stimmt es.',0,'KI kann Stimmen täuschend echt nachmachen.']]}
+ ]},
+{id:7,kid:1,title:'Fair und schlau mit KI',sign:['gebot','✓'],
+ fact:['Du entscheidest, nicht die KI. Sie kann dir helfen, aber denken und entscheiden musst du selbst.',''],
+ terms:[['Vorurteil (Bias)','Ein unfaires Bild von Menschen. Eine KI kann Vorurteile aus ihren Beispielen übernehmen.'],['Prompt','Die Frage oder Aufgabe, die du einer KI schreibst.',5],['Filterblase','Wenn eine App dir fast nur noch zeigt, was du schon kennst und magst.',6],['Empfehlungs-KI','Eine KI, die vorhersagt, welche Videos, Songs oder Beiträge dich interessieren.',6]],
+ steps:[
+ {lv:[4,4],t:'learn',say:'Ist eine KI immer fair? Finden wir es heraus!',h:'Ist KI immer fair?',html:'<p>Eine KI lernt aus Bildern und Texten von Menschen. Wenn darin zum Beispiel fast nur Männer als Chefs vorkommen, denkt die KI: Chefs sind Männer.</p><p class="big">Das ist <b>unfair</b>. Chefinnen gibt es genauso!</p><p>So ein unfaires Bild nennt man <b>Vorurteil</b>.</p>'},
+ {lv:[5,6],t:'learn',say:'Kann eine KI unfair sein? Leider ja. So passiert es.',h:'Ist KI immer fair?',html:'<p>Eine KI lernt aus Texten und Bildern, die Menschen gemacht haben. Darin stecken auch unsere <b>Vorurteile</b>: Wenn in den Beispielen fast nur Männer als Chefs oder fast nur Frauen als Pflegekräfte vorkommen, übernimmt die KI dieses Bild. Manchmal macht sie es sogar noch stärker. Auf Englisch heißt das <b>Bias</b>.</p><p>Darum ist es wichtig, dass KI mit vielfältigen Beispielen lernt und dass Menschen ihre Ergebnisse prüfen.</p>'},
+ {lv:[4,6],t:'mc',fig:'people',say:'Schau dir die Bilder genau an.',q:'Eine KI sollte Bilder von „einer Person, die eine Firma leitet“ malen. Das kam heraus. Was fällt dir auf?',
+  opts:[['Nichts. So sehen Chefs eben aus.',0,'Firmen werden von ganz unterschiedlichen Menschen geleitet: Frauen und Männer, jung und alt, mit allen Hautfarben.'],['Alle sehen fast gleich aus. Die KI hat ein Vorurteil gelernt.',1,'Genau! Die KI hat aus ihren Beispielen gelernt, dass Chefs so aussehen. Das ist ein Vorurteil.'],['Die KI kann nur Anzüge malen.',0,'Sie kann viel mehr. Sie hat nur ein einseitiges Bild gelernt.']]},
+ {lv:[4,4],t:'sort',say:'KI bei den Hausaufgaben: Was ist schlau, was ist geschummelt?',q:'Schlau genutzt oder geschummelt?',
+  buckets:[{id:'s',label:'Schlau',sub:'du lernst dabei',sg:['gebot','✓']},{id:'x',label:'Geschummelt',sub:'du lernst nichts',sg:['verbot','']}],
+  items:[['Die KI erklärt mir, wie Pflanzen wachsen.','s','Super, so lernst du etwas Neues.'],['Die KI schreibt meine Geschichte und ich gebe sie ab.','x','Dann hast du nichts geübt. Und es ist nicht deine Geschichte.'],['Die KI stellt mir Quizfragen zum Üben.','s','Toller Lernpartner!'],['Die KI rechnet meine Aufgaben und ich schreibe ab.','x','Dann lernst du das Rechnen nicht.']]},
+ {lv:[5,6],t:'learn',say:'KI kann ein toller Lernpartner sein, wenn du sie richtig einsetzt.',h:'KI und Hausaufgaben',html:'<div class="cmp"><div><b>👍 Gute Ideen</b><p>Dir etwas erklären lassen, das du nicht verstehst. Dich abfragen lassen. Ideen sammeln und dann selbst schreiben. Deinen Text auf Fehler prüfen lassen und die Verbesserungen verstehen.</p></div><div><b>👎 Schlechte Ideen</b><p>Aufgaben komplett lösen lassen und abschreiben. Texte der KI als eigene abgeben. Bei Tests heimlich nutzen.</p></div></div><p>Was in deiner Schule erlaubt ist, entscheidet deine Lehrerin oder dein Lehrer. Frag nach!</p>'},
+ {lv:[5,6],t:'sort',say:'Sortiere: Schlau genutzt oder geschummelt?',q:'Schlau genutzt oder geschummelt?',
+  buckets:[{id:'s',label:'Schlau genutzt',sub:'du lernst dabei',sg:['gebot','✓']},{id:'x',label:'Geschummelt',sub:'du lernst nichts',sg:['verbot','']}],
+  items:[['Die KI erklärt mir Bruchrechnen mit Pizza-Beispielen.','s','Perfekt. Erklären lassen ist eine Stärke von KI.'],['Die KI schreibt meinen Aufsatz, ich gebe ihn als meinen ab.','x','Das ist nicht deine Arbeit, und du übst nichts.'],['Die KI fragt mich Vokabeln ab.','s','Ein geduldiger Lernpartner!'],['Ich lasse die KI meine Mathe-Hausaufgaben lösen und schreibe ab.','x','So lernst du es nicht, und in der Arbeit hilft dir keine KI.'],['Die KI gibt mir Tipps, wie ich meinen Text spannender mache.','s','Gut, solange du selbst überarbeitest.'],['Ich nutze heimlich eine KI im Test.','x','Das ist Schummeln und kann Ärger geben.']]},
+ {lv:[4,6],t:'mc',say:'Gute Fragen bekommen gute Antworten.',q:'Welche Frage an eine KI ist am besten?',
+  opts:[['„Blätter?“',0,'Da weiß die KI nicht, was du willst.'],['„Erkläre mir in drei kurzen Sätzen, warum Blätter im Herbst bunt werden. So, dass ein Kind es versteht.“',1,'Super! Du sagst genau, was du wissen willst, wie lang die Antwort sein soll und für wen.'],['„Erzähl mir alles über Bäume.“',0,'Das wird eine sehr lange Antwort. Besser ist eine genaue Frage.']]},
+ {lv:[6,6],t:'learn',w:'feed',say:'Letzte Station: Warum zeigt dir deine App immer ähnliche Videos?',h:'Warum dein Feed dich so gut kennt',html:'<p>Video- und Musik-Apps nutzen eine <b>Empfehlungs-KI</b>. Sie merkt sich, was du anschaust, wie lange und was du likest, und sagt vorher, was dich als Nächstes fesselt. Probier es aus: Schau ein paar Videos an und beobachte deinen Feed.</p>',after:'<p style="margin-top:14px">Die App will vor allem eins: dass du möglichst lange bleibst. Je mehr du schaust, desto mehr bekommst du vom Gleichen. Irgendwann siehst du kaum noch etwas anderes, das ist die <b>Filterblase</b>. Tipp: Such bewusst nach Neuem, folge unterschiedlichen Kanälen und mach Pausen.</p>'}
+ ]}
+];
+
+const KEX=[
+['Was ist KI?',[['Ein Computerprogramm, das aus vielen Beispielen lernt.',1],['Ein kleiner Mensch im Computer.',0],['Ein Zaubertrick.',0]],'KI lernt aus Beispielen.',[4,6]],
+['Wie lernt eine KI?',[['Mit ganz vielen Beispielen.',1],['Sie weiß alles von Anfang an.',0],['Indem sie viel schläft.',0]],'Je mehr verschiedene Beispiele, desto besser.',[4,6]],
+['Hat eine KI Gefühle?',[['Nein, sie kann nur so tun.',1],['Ja, sie ist oft traurig.',0],['Nur am Wochenende.',0]],'Eine KI ist ein Programm ohne Gefühle.',[4,6]],
+['Was macht ein Chatbot, wenn er schreibt?',[['Er rät Wort für Wort, was am besten passt.',1],['Er liest alles aus einem Zauberbuch vor.',0],['Ein Mensch tippt heimlich mit.',0]],'Ein Chatbot rät immer das nächste Wort.',[4,6]],
+['Eine KI sagt etwas, das komisch klingt. Was tust du?',[['Ich prüfe es nach oder frage einen Erwachsenen.',1],['Ich glaube es einfach.',0],['Ich frage nie wieder etwas.',0]],'KI kann sich irren. Nachprüfen hilft.',[4,6]],
+['Was darfst du einer KI verraten?',[['Dein Lieblingstier.',1],['Deine Adresse.',0],['Dein Passwort.',0]],'Adresse und Passwort bleiben geheim.',[4,6]],
+['Wie nennt man es, wenn eine KI sich etwas ausdenkt?',[['Halluzinieren.',1],['Hüpfen.',0],['Hypnotisieren.',0]],'Erfundenes, das sicher klingt, heißt Halluzination.',[4,6]],
+['Woran erkennst du manchmal ein KI-Bild?',[['An kleinen Fehlern, zum Beispiel sechs Fingern.',1],['KI-Bilder sind immer schwarz-weiß.',0],['KI-Bilder machen Musik.',0]],'Finger, Beine und Schrift sind oft falsch.',[4,6]],
+['Wen fragst du, bevor du eine KI-App benutzt?',[['Meine Eltern.',1],['Niemanden.',0],['Die App selbst.',0]],'Viele Apps haben ein Mindestalter. Frag deine Eltern.',[4,6]],
+['Wie nutzt du KI bei den Hausaufgaben schlau?',[['Ich lasse mir etwas erklären und mache die Aufgabe selbst.',1],['Die KI macht alles, ich schreibe ab.',0],['Ich gebe den KI-Text als meinen eigenen ab.',0]],'Erklären lassen ja, abschreiben nein.',[4,6]],
+['Was ist ein Deepfake?',[['Ein mit KI gefälschtes Bild, Video oder eine Stimme von einem echten Menschen.',1],['Ein besonders tief schwimmender Fisch.',0],['Ein Computervirus.',0]],'Deepfakes sehen echt aus, sind aber gefälscht.',[5,6]],
+['Warum kann eine KI unfair sein?',[['Weil sie aus Beispielen lernt, in denen Vorurteile stecken.',1],['Weil sie schlechte Laune hat.',0],['Weil sie zu wenig Strom bekommt.',0]],'Vorurteile in den Daten landen in der KI.',[5,6]],
+['Was passiert oft mit dem, was du in einen Chatbot tippst?',[['Es wird an die Firma geschickt und oft gespeichert.',1],['Es verschwindet sofort für immer.',0],['Nur du kannst es jemals sehen.',0]],'Darum gehören keine persönlichen Daten hinein.',[5,6]],
+['Ein Chatbot nennt dir für dein Referat ein Buch. Was ist klug?',[['Nachprüfen, ob es das Buch wirklich gibt.',1],['Es einfach in mein Referat schreiben.',0],['Den Chatbot fragen, ob er sicher ist.',0]],'Chatbots erfinden manchmal Bücher und Quellen.',[5,6]],
+['Was ist eine gute Frage an eine KI?',[['„Erkläre mir in drei Sätzen, wie ein Regenbogen entsteht, so, dass ein Kind es versteht.“',1],['„Regenbogen.“',0],['„Sag mir alles.“',0]],'Genau sagen, was, wie lang und für wen.',[5,6]],
+['Was ist eine Filterblase?',[['Wenn eine App dir fast nur noch zeigt, was zu dem passt, was du schon geschaut hast.',1],['Eine besonders große Seifenblase.',0],['Ein Wasserfilter fürs Handy.',0]],'Bewusst nach Neuem suchen hilft.',[6,6]],
+['Wie schützt sich eine Familie vor Anrufen mit gefälschter Stimme?',[['Mit einem geheimen Codewort und einem Rückruf auf der bekannten Nummer.',1],['Indem man lauter spricht.',0],['Dagegen kann man nichts tun.',0]],'Codewort und Rückruf entlarven Stimmklone.',[6,6]],
+['Was sind Tokens?',[['Die Textstücke, in die ein Sprachmodell jeden Text zerlegt.',1],['Spielmünzen für Automaten.',0],['Geheime Passwörter.',0]],'Häufige Wörter sind ein Token, seltene werden zerlegt.',[6,6]],
+['Darfst du ein Foto von einem Freund ohne zu fragen in eine KI-App hochladen?',[['Nein. Jeder hat ein Recht am eigenen Bild, also erst fragen.',1],['Ja, wenn es lustig ist.',0],['Ja, Fotos gehören allen.',0]],'Erst fragen, dann hochladen.',[6,6]],
+['Jemand verschickt ein gefälschtes Bild von dir. Was tust du?',[['Nicht antworten, Screenshots machen und einem Erwachsenen Bescheid sagen.',1],['Zurückschlagen und auch ein Fake machen.',0],['Niemandem davon erzählen.',0]],'Hilfe gibt es auch bei der Nummer gegen Kummer: 116 111.',[6,6]],
+['Was ist ein neuronales Netz?',[['Viele verbundene Rechenknoten, grob vom Gehirn abgeschaut.',1],['Ein Fischernetz für Daten.',0],['Ein echtes Gehirn im Computer.',0]],'Damit lernen die meisten heutigen KIs.',[6,6]],
+['Warum zeigt dir eine Video-App immer ähnliche Videos?',[['Eine KI sagt vorher, was dich fesselt, damit du lange bleibst.',1],['Reiner Zufall.',0],['Weil es keine anderen Videos gibt.',0]],'Das ist eine Empfehlungs-KI.',[6,6]]];
+
+/* Vorlesen (nur Kinder-Stufen) */
+const TTS='speechSynthesis' in window;
+const deVoice=()=>{try{return speechSynthesis.getVoices().find(x=>/^de([-_]|$)/i.test(x.lang))||null}catch(e){return null}};
+const speak=t=>{if(!TTS)return false;let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}const v=deVoice();if(!v&&vs.length)return false;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ').replace(/\s+/g,' ').trim());u.lang='de-DE';if(v)u.voice=v;u.rate=st.lv===4?.9:1;speechSynthesis.speak(u);return true};
+const KRULES=()=>`<h3 style="margin-top:22px">Deine KI-Regeln</h3><ol class="loop">${(st.lv===4?[['Nachfragen','KI kann sich irren. Frag einen Erwachsenen, wenn du unsicher bist.'],['Geheim bleibt geheim','Deinen Namen, deine Adresse und Fotos von dir verrätst du keiner KI.'],['Erst fragen','Bevor du eine KI-App benutzt, fragst du deine Eltern.'],['Du bist der Chef','KI ist ein Werkzeug. Denken und entscheiden kannst du selbst.']]:[['Prüfen','KI kann Dinge erfinden. Wichtige Fakten checkst du in einer zweiten Quelle.'],['Schützen','Name, Adresse, Passwörter und Fotos von dir oder anderen gehören in keinen Chatbot.'],['Fair bleiben','Keine Fakes über andere erstellen oder teilen. Bei Hausaufgaben sagst du, wenn KI geholfen hat.'],['Mindestalter beachten','Viele KI-Apps haben ein Mindestalter. Frag deine Eltern, welche du nutzen darfst.'],['Hilfe holen','Wenn dir etwas komisch vorkommt oder Angst macht, sprich mit einer Person, der du vertraust.']]).map(r=>`<li><b>${r[0]}</b>${r[1]}</li>`).join('')}</ol>`;
 
 /* ================= coach ================= */
 function mood(m,t){const c=$('#coach');if(!c)return;c.querySelector('.kslot').innerHTML=kai(m);if(t)c.querySelector('.bub').textContent=t}
@@ -1100,6 +1283,72 @@ R.seq=(s,el,done)=>{
       if(n===L){const ok=Math.max(0,L-miss);mood(ok===L?'wow':'happy',ok===L?'Fehlerfrei! So geht saubere Einführung.':`Geschafft. ${ok} von ${L} Punkten.`);done(ok,L)}}
     else{sBad();miss++;c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');fb.className='fb show bad';fb.innerHTML='<b>Nicht ganz.</b> '+(n===0?'Womit fängt alles an?':`Was kommt direkt nach „${s.items[n-1][0]}“?`)}}})};
 
+
+/* ---------- Kinder: Robo lernt Obst und Gemüse ---------- */
+const KT=[['🍎','Apfel','o'],['🍌','Banane','o'],['🍓','Erdbeere','o'],['🥕','Karotte','g'],['🥦','Brokkoli','g'],['🥒','Gurke','g']];
+const KQ=[['🍐','Birne',0,'o'],['🍇','Trauben',2,'o'],['🥔','Kartoffel',3,'g'],['🥬','Salat',4,'g']];
+const KW={o:'Obst',g:'Gemüse'};
+R.kteach=(s,el,done)=>{const lab=KT.map(()=>null);let first=true;
+  el.innerHTML=`<p class="q">Zeig Robo, was Obst und was Gemüse ist. Tippe bei jedem Bild auf die richtige Antwort.</p><div class="kt">${KT.map((k,i)=>`<div class="ktc"><span class="emo" aria-hidden="true">${k[0]}</span><b>${k[1]}</b><span class="seg" role="group" aria-label="${k[1]}"><button data-i="${i}" data-v="o" aria-pressed="false">Obst</button><button data-i="${i}" data-v="g" aria-pressed="false">Gemüse</button></span></div>`).join('')}</div><div class="next"><button class="btn" id="ktgo" disabled>🤖 Robo testen</button></div><div id="ktr"></div>`;
+  el.querySelectorAll('.ktc .seg button').forEach(b=>{b.onclick=()=>{const i=+b.dataset.i;lab[i]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});sTick();el.querySelector('#ktgo').disabled=lab.some(x=>!x)}});
+  el.querySelector('#ktgo').onclick=()=>{let ok=0;
+    const rows=KQ.map(q=>{const tw=KT[q[2]],p=lab[q[2]],r=p===q[3];if(r)ok++;
+      return`<div class="res ${r?'ok':'bad'}"><span><span class="emo s" aria-hidden="true">${q[0]}</span> <b>${q[1]}</b> sieht für Robo so ähnlich aus wie ${tw[1]} ${tw[0]}. Du hast gesagt: ${tw[1]} ist ${KW[p]}. Also sagt Robo: <b>${KW[p]}</b>.</span><span class="tag">${r?'✓ richtig':'✗ falsch'}</span></div>`}).join('');
+    const all=ok===KQ.length;
+    el.querySelector('#ktr').innerHTML=`<h3 style="margin-top:18px">🤖 Robo sieht etwas Neues</h3>${rows}<div class="fb show ${all?'ok':'bad'}">${all?'<b>Super!</b> Robo hat aus deinen Beispielen gelernt und erkennt jetzt sogar Obst und Gemüse, das er noch nie gesehen hat. Genau so lernt eine KI.':'<b>Robo hat genau das gelernt, was du ihm gezeigt hast, auch die Fehler.</b> Ändere oben deine Antworten und teste Robo nochmal.'}</div>`;
+    if(all){sOk();mood('wow','Robo hat von dir gelernt!')}else{sBad();mood('happy','Robo lernt alles, was du ihm zeigst, auch Fehler.')}
+    if(first){first=false;done(ok,KQ.length)}}};
+
+/* ---------- Kinder: Fake-Detektiv ---------- */
+const FK={hand:['Zähl mal die Finger!','<b>Sechs Finger!</b> KI-Bilder haben oft zu viele oder zu wenige Finger.'],sign:['Lies mal genau, was auf dem Schild steht.','<b>Buchstabensalat!</b> Auf dem Schild sollte „SOMMERFEST“ stehen. KI kann Schrift in Bildern oft nicht richtig schreiben.'],dog:['Zähl die Beine vom Hund.','<b>Ein Hund mit fünf Beinen!</b> KI verzählt sich oft bei Beinen, Armen oder Fingern.'],clock:['Schau dir die Zahlen auf der Uhr an.','<b>Auf der Uhr steht 13 statt 12.</b> Zahlen sind auf KI-Bildern oft falsch.']};
+const FKD={ball:'Der Luftballon ist ganz normal.',tree:'Der Baum sieht ganz normal aus.',sun:'Die Sonne ist in Ordnung.'};
+const FKS=[['sun','circle','cx="40" cy="40" r="24"'],['tree','circle','cx="26" cy="112" r="30"'],['ball','circle','cx="98" cy="88" r="20"'],['sign','rect','x="79" y="22" width="207" height="42" rx="6"'],['hand','circle','cx="184" cy="106" r="20"'],['clock','circle','cx="320" cy="100" r="27"'],['dog','ellipse','cx="242" cy="194" rx="40" ry="26"']];
+const fakeSvg=()=>{const sk='#f2c9a0',fing=[-165,-133,-101,-69,-37,-5].map(a=>{const r=a*Math.PI/180;return`<line x1="184" y1="108" x2="${(184+13*Math.cos(r)).toFixed(1)}" y2="${(108+13*Math.sin(r)).toFixed(1)}" stroke="${sk}" stroke-width="4" stroke-linecap="round"/>`}).join('');
+  return`<svg viewBox="0 0 360 250" role="img" aria-label="Ein KI-Bild von einem Sommerfest: ein Kind mit Luftballon winkt, daneben ein Hund, oben ein Schild, rechts eine Uhr, links ein Baum und die Sonne">
+  <rect width="360" height="250" fill="#bfe3ff"/><rect y="172" width="360" height="78" fill="#8fd16a"/>
+  <circle cx="40" cy="40" r="18" fill="#ffd54a"/><circle cx="40" cy="40" r="26" fill="#ffd54a" opacity=".25"/>
+  <rect x="21" y="120" width="11" height="56" fill="#8a5a3c"/><circle cx="26" cy="108" r="24" fill="#3f8f3a"/><circle cx="16" cy="100" r="11" fill="#6bb85a"/>
+  <rect x="74" y="22" width="5" height="152" fill="#6b4a32"/><rect x="286" y="22" width="5" height="152" fill="#6b4a32"/>
+  <rect x="79" y="26" width="207" height="34" rx="5" fill="#ffd54a" stroke="#d49a00" stroke-width="2"/>
+  <text x="182" y="50" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="20" letter-spacing="1" fill="#7a3d00">SOMERFSET 2O2X</text>
+  <circle cx="320" cy="100" r="22" fill="#fff" stroke="#33415c" stroke-width="3"/><g font-family="Barlow,sans-serif" font-size="9" font-weight="700" fill="#33415c" text-anchor="middle"><text x="320" y="88">13</text><text x="336" y="103">3</text><text x="320" y="119">6</text><text x="304" y="103">9</text></g><path d="M320 100V87M320 100l8 5" stroke="#33415c" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M110 160L99 104" stroke="#666" stroke-width="1.5"/><ellipse cx="98" cy="88" rx="13" ry="16" fill="#ff6b9a"/><path d="M98 104l-3 4h6z" fill="#ff6b9a"/>
+  <rect x="128" y="168" width="9" height="32" rx="3" fill="#33415c"/><rect x="143" y="168" width="9" height="32" rx="3" fill="#33415c"/>
+  <rect x="124" y="128" width="32" height="44" rx="9" fill="#d62828"/>
+  <path d="M127 137L110 160" stroke="${sk}" stroke-width="7" stroke-linecap="round"/><path d="M153 137L178 114" stroke="${sk}" stroke-width="7" stroke-linecap="round"/>
+  ${fing}<circle cx="184" cy="108" r="7" fill="${sk}"/>
+  <circle cx="140" cy="112" r="16" fill="${sk}"/><path d="M124 108q2-16 16-16t16 16q-8-8-16-6t-16 6z" fill="#6b3f22"/><circle cx="134" cy="113" r="2" fill="#121a2e"/><circle cx="146" cy="113" r="2" fill="#121a2e"/><path d="M134 120q6 5 12 0" stroke="#121a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${[220,230,242,253,263].map(x=>`<line x1="${x}" y1="196" x2="${x}" y2="214" stroke="#8a4a14" stroke-width="5" stroke-linecap="round"/>`).join('')}
+  <path d="M212 184L198 170" stroke="#b5651d" stroke-width="5" stroke-linecap="round"/><ellipse cx="242" cy="188" rx="30" ry="13" fill="#b5651d"/><circle cx="272" cy="176" r="11" fill="#b5651d"/><ellipse cx="267" cy="170" rx="4" ry="8" fill="#8a4a14"/><circle cx="276" cy="174" r="1.8" fill="#121a2e"/><circle cx="283" cy="178" r="2.2" fill="#121a2e"/>
+  <g class="fkm"></g>
+  ${FKS.map((h,i)=>`<${h[1]} class="hs" data-k="${h[0]}" ${h[2]} fill="transparent" tabindex="0" role="button" aria-label="Bildstelle ${i+1} prüfen"/>`).join('')}</svg>`};
+R.fake=(s,el,done)=>{const got=new Set(),N=Object.keys(FK).length;let miss=0,fin=false;
+  el.innerHTML=`<p class="q">Dieses Bild hat eine KI gemalt. Darin stecken <b>vier Fehler</b>. Tippe sie an!</p><div class="fk">${fakeSvg()}</div><p class="note">Gefunden: <b id="fkn">0</b> von ${N}</p><div class="ctl"><button class="btn g s" id="fkh">💡 Tipp</button></div><div class="fb" id="fkf" aria-live="polite"></div><div class="whys" id="fkw"></div>`;
+  const fb=el.querySelector('#fkf'),say=(c,h)=>{fb.className='fb show '+c;fb.innerHTML=h};
+  const hit=k=>{if(fin)return;
+    if(FK[k]){if(got.has(k))return;got.add(k);sOk();
+      const h=FKS.find(x=>x[0]===k),m=document.createElementNS('http://www.w3.org/2000/svg',h[1]);h[2].replace(/(\w+)="([^"]*)"/g,(_,a,v)=>m.setAttribute(a,v));m.setAttribute('fill','none');m.setAttribute('stroke','#d62828');m.setAttribute('stroke-width','4');m.setAttribute('stroke-dasharray','7 4');el.querySelector('.fkm').appendChild(m);
+      el.querySelector('#fkn').textContent=got.size;el.querySelector('#fkw').insertAdjacentHTML('beforeend',`<div>${FK[k][1]}</div>`);say('ok','Gefunden! '+(got.size<N?`Noch ${N-got.size}.`:''));
+      if(got.size===N){fin=true;el.querySelector('#fkh').disabled=true;say('ok','<b>Alle vier Fehler gefunden!</b> Du bist ein echter Fake-Detektiv. Aber Achtung: Gute KI-Bilder haben oft gar keine sichtbaren Fehler mehr.');mood('wow','Super Detektiv-Arbeit!');done(Math.max(0,N-miss),N)}}
+    else{miss++;sTick();say('bad',FKD[k]+' Such weiter!')}};
+  el.querySelectorAll('.hs').forEach(h=>{h.addEventListener('click',()=>hit(h.dataset.k));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(h.dataset.k)}})});
+  el.querySelector('#fkh').onclick=()=>{const k=Object.keys(FK).find(x=>!got.has(x));if(k)say('',`💡 ${FK[k][0]}`)}};
+
+/* ---------- Jugend: Dein Feed ---------- */
+const FT=[['⚽','Fußball',['Die schönsten Tore der Woche','Trickschuss im Garten','So trainieren Profis']],['🐾','Tiere',['Baby-Otter lernen schwimmen','Eichhörnchen-Parcours','Der klügste Hund der Welt?']],['🎮','Gaming',['Neues Level geknackt!','Die lustigsten Spielfehler','Bau-Challenge in 10 Minuten']],['🎵','Musik',['Song-Cover am Klavier','Beatbox-Battle','So entsteht ein Hit']],['✂️','Basteln',['Papierflieger, der ewig fliegt','Schleim selber machen','Origami-Drache']],['🔬','Wissen',['Warum ist der Himmel blau?','Wie groß ist das Weltall?','Was steckt in einem Vulkan?']]];
+const FC=['#1d4ed8','#3f8f3a','#9b51e0','#d62828','#c2410c','#0e7490'];
+WG.feed=el=>{let w=FT.map(()=>1),n=0,rot=0;
+  el.innerHTML=head('Dein Feed')+`<p class="note" style="margin-top:-4px">Tippe bei Videos, die dich interessieren, auf „Ansehen“.</p><div class="stk" id="fdb"></div><div class="fdl" id="fdl"></div><div class="feed" id="fdv"></div><div class="fb show" id="fdm"></div><div class="ctl"><button class="btn g s" id="fdr">Verlauf löschen</button></div>`;
+  const counts=()=>{const sum=w.reduce((a,b)=>a+b,0),raw=w.map(x=>x/sum*6),c=raw.map(Math.floor);let left=6-c.reduce((a,b)=>a+b,0);raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){c[i]++;left--}});return c};
+  const draw=()=>{const c=counts(),sum=w.reduce((a,b)=>a+b,0),cards=[];c.forEach((k,t)=>{for(let j=0;j<k;j++)cards.push([t,FT[t][2][(j+rot)%3]])});
+    el.querySelector('#fdb').innerHTML=w.map((x,i)=>`<i style="width:${(x/sum*100).toFixed(1)}%;background:${FC[i]}"></i>`).join('');
+    el.querySelector('#fdl').innerHTML=FT.map((f,i)=>`<span><span class="dt" style="background:${FC[i]}"></span>${f[1]} ${Math.round(w[i]/sum*100)} %</span>`).join('');
+    el.querySelector('#fdv').innerHTML=cards.map(([t,title])=>`<div class="fdc" style="border-left-color:${FC[t]}"><span class="emo s" aria-hidden="true">${FT[t][0]}</span><span><b>${title}</b><small>${FT[t][1]}</small></span><button class="btn s" data-t="${t}">▶ Ansehen</button></div>`).join('');
+    el.querySelectorAll('#fdv button').forEach(b=>{b.onclick=()=>{w[+b.dataset.t]*=2.5;n++;rot++;sTick();draw()}});
+    const mx=Math.max(...c),top=c.indexOf(mx),m=el.querySelector('#fdm');m.className='fb show'+(mx>=5?' bad':'');
+    m.innerHTML=n===0?'Noch kennt dich die App nicht. Dein Feed ist bunt gemischt.':mx>=5?`<b>Filterblase!</b> ${mx} von 6 Videos sind jetzt „${FT[top][1]}“. Alles andere verschwindet aus deinem Feed, obwohl es dich vielleicht auch interessiert hätte. Lösch den Verlauf und probier es nochmal.`:`Du hast ${n} Video${n>1?'s':''} angesehen. Die Empfehlungs-KI lernt mit: mehr von dem, was du anschaust, weniger vom Rest.`};
+  el.querySelector('#fdr').onclick=()=>{w=FT.map(()=>1);n=0;sTick();draw()};draw()};
+
 const WD={gewonnen:'gewonnen',gratis:'gratis',klicken:'klicken',meeting:'Meeting',protokoll:'Protokoll',kostenlos:'kostenlos',sonderangebot:'Sonderangebot',heute:'heute',rechnung:'Rechnung',frage:'Frage',gewinn:'Gewinn',agenda:'Agenda',workshop:'Workshop',kredit:'Kredit',termin:'Termin'};
 const TRAIN=[['Sie haben GEWONNEN! Gratis-Smartphone, jetzt klicken','s',['gewonnen','gratis','klicken']],['Protokoll vom Meeting am Dienstag','h',['meeting','protokoll']],['Kostenlos: Ihr Sonderangebot endet heute','s',['kostenlos','sonderangebot','heute']],['Kurze Frage zur Rechnung 2024-118','h',['rechnung','frage']],['Gewinn sichern, heute gratis!','s',['gewinn','heute','gratis']],['Agenda für den Workshop am Freitag','h',['agenda','workshop']],['Sonderangebot: Kredit ohne Prüfung, hier klicken','s',['sonderangebot','klicken','kredit']],['Frage zum Meeting-Termin','h',['frage','meeting','termin']]];
 const TEST=[['Gratis-Gutschein, nur heute, jetzt klicken!','s',['gratis','heute','klicken']],['Termin für den Workshop bestätigt','h',['termin','workshop']],['Ihr Gewinn wartet: exklusives Sonderangebot','s',['gewinn','sonderangebot']],['Rechnung und Protokoll im Anhang','h',['rechnung','protokoll']]];
@@ -1126,7 +1375,7 @@ const NW=[{c:'Es wird heute Nachmittag',o:[['regnen',46],['sonnig',24],['kälter
 {c:'Kannst du mich bitte kurz',o:[['zurückrufen',52],['anrufen',31],['informieren',12],['backen',.1]],n:'Typische Bürosprache. „Backen“ ist grammatisch möglich, aber extrem unwahrscheinlich.'},
 {c:'Die Hauptstadt von Australien ist',o:[['Canberra',55],['Sydney',30],['Melbourne',11],['Wien',.2]],n:'Sydney taucht in Texten viel häufiger auf als Canberra und bekommt deshalb eine hohe Wahrscheinlichkeit, obwohl es falsch ist. <b>Wahrscheinlich ist nicht dasselbe wie wahr.</b> Genau hier entstehen Halluzinationen.'}];
 const TEMP=[['regnen',46],['sonnig',24],['kälter',17],['schneien',6],['aufklaren',5],['gewittern',1.6],['tanzen',.4]];
-R.next=(s,el,done)=>{let r=0,ok=0;
+R.next=(s,el,done)=>{let r=0,ok=0;const RW=s.rounds||NW,NR=RW.length;
   const temp=()=>{const d=document.createElement('div');d.className='temp';
     d.innerHTML=`<h3>Der Kreativitäts-Regler</h3><p>Viele KI-Tools haben eine <b>Temperatur</b>. Niedrig: Das Modell nimmt fast immer das wahrscheinlichste Wort. Hoch: Es wählt öfter Überraschendes. Deshalb gibt dieselbe Frage manchmal unterschiedliche Antworten. Probier es aus!</p><label for="tp"><b>Temperatur: <span id="tv">0,7</span></b></label><input id="tp" type="range" min="0" max="2" step="0.1" value="0.7"><button class="btn g s" id="gen" style="margin-top:8px">5× generieren</button><ul id="gl"></ul>`;
     el.querySelector('#bars').after(d);
@@ -1134,8 +1383,8 @@ R.next=(s,el,done)=>{let r=0,ok=0;
     const gen=()=>{const T=+tp.value,out=[];for(let k=0;k<5;k++){let w=TEMP[0][0];if(T>=.05){const ws=TEMP.map(o=>Math.pow(o[1],1/T)),sum=ws.reduce((a,b)=>a+b,0);let x=Math.random()*sum;for(let i=0;i<ws.length;i++){x-=ws[i];if(x<=0){w=TEMP[i][0];break}}}out.push(w)}
       d.querySelector('#gl').innerHTML=out.map(w=>`<li>Es wird heute Nachmittag <b>${w}</b>.</li>`).join('');sTick()};
     tp.oninput=()=>{d.querySelector('#tv').textContent=de(tp.value)};d.querySelector('#gen').onclick=gen;gen()};
-  const round=()=>{const q=NW[r],opts=shuffle(q.o);
-    el.innerHTML=`<p class="q">Runde ${r+1} von 3: Welches Wort hält das Modell für am wahrscheinlichsten?</p><div class="ctx">${q.c} <u>?</u></div><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))">${opts.map(o=>`<button class="opt" data-w="${o[0]}" style="text-align:center;font-weight:700">${o[0]}</button>`).join('')}</div><div id="bars" style="margin-top:16px"></div><div class="next" id="nr"></div>`;
+  const round=()=>{const q=RW[r],opts=shuffle(q.o);
+    el.innerHTML=`<p class="q">Runde ${r+1} von ${NR}: ${st.lv===4?'Welches Wort passt am besten?':'Welches Wort hält das Modell für am wahrscheinlichsten?'}</p><div class="ctx">${q.c} <u>?</u></div><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))">${opts.map(o=>`<button class="opt" data-w="${o[0]}" style="text-align:center;font-weight:700">${o[0]}</button>`).join('')}</div><div id="bars" style="margin-top:16px"></div><div class="next" id="nr"></div>`;
     el.querySelectorAll('.opt').forEach(b=>{b.onclick=()=>{const hit=b.dataset.w===q.o[0][0];if(hit)ok++;
       el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.w===q.o[0][0])x.classList.add('ok')});if(!hit)b.classList.add('bad');
       if(hit){sOk();mood('happy','Du denkst wie ein Sprachmodell!')}else{sBad();mood('wow','Das Modell sieht das anders.')}
@@ -1144,8 +1393,8 @@ R.next=(s,el,done)=>{let r=0,ok=0;
       const bars=el.querySelector('#bars');bars.innerHTML=q.o.map((o,i)=>`<div class="prob ${i===0?'best':''}"><span>${o[0]}</span><span class="t" style="background:var(--card)"><i></i></span><span>${de(o[1])} %</span></div>`).join('')+`<p class="note">Alle übrigen Wörter zusammen: ${de(rest)} %. Die Zahlen sind zur Veranschaulichung ausgedacht.</p><div class="fb show">${q.n}</div>`;
       requestAnimationFrame(()=>requestAnimationFrame(()=>bars.querySelectorAll('.t i').forEach((x,i)=>{x.style.width=(q.o[i][1]/q.o[0][1]*100)+'%'})));
       const nx=el.querySelector('#nr');
-      if(r<2){nx.innerHTML='<button class="btn">Nächste Runde</button>';nx.firstChild.onclick=()=>{r++;round()}}
-      else{nx.remove();temp();done(ok,3)}}})};
+      if(r<NR-1){nx.innerHTML='<button class="btn">Nächste Runde</button>';nx.firstChild.onclick=()=>{r++;round()}}
+      else{nx.remove();if(!s.notemp)temp();done(ok,NR)}}})};
   round()};
 
 const HAL=[['Homeoffice ist seit der Pandemie in vielen Büros fester Teil des Arbeitsalltags.',0],
@@ -1155,16 +1404,16 @@ const HAL=[['Homeoffice ist seit der Pandemie in vielen Büros fester Teil des A
 ['Wie gut Homeoffice funktioniert, hängt stark von Tätigkeit, Ausstattung und Absprachen im Team ab.',0],
 ['Die Weltgesundheitsorganisation empfiehlt offiziell höchstens drei Homeoffice-Tage pro Woche.',1,'Eine solche WHO-Empfehlung gibt es nicht. Klingt nach Autorität, ist aber erfunden.'],
 ['Auch zu Hause gelten die Datenschutzregeln des Unternehmens.',0]];
-R.hallu=(s,el,done)=>{const mk=new Set();let lock=false;
-  el.innerHTML=`<div class="chat"><div class="pr"><b>Prompt:</b> Fasse kurz zusammen, was über Homeoffice und Produktivität bekannt ist.</div><div><b>KI-Antwort:</b><br>${HAL.map((h,i)=>`<button class="sent" data-i="${i}" aria-pressed="false">${h[0]}</button> `).join('')}</div></div><p class="note" style="margin-top:8px">Markiert: <span id="mc">0</span> Sätze. Gesucht: 3 Erfindungen.</p><div class="next"><button class="btn" id="chk">Prüfen</button></div><div class="whys"></div>`;
+R.hallu=(s,el,done)=>{const mk=new Set();let lock=false;const H=s.sents||HAL,NF=H.filter(h=>h[1]).length;
+  el.innerHTML=`<div class="chat"><div class="pr"><b>Prompt:</b> ${s.prompt||'Fasse kurz zusammen, was über Homeoffice und Produktivität bekannt ist.'}</div><div><b>KI-Antwort:</b><br>${H.map((h,i)=>`<button class="sent" data-i="${i}" aria-pressed="false">${h[0]}</button> `).join('')}</div></div><p class="note" style="margin-top:8px">Markiert: <span id="mc">0</span> Sätze. Gesucht: ${NF} Erfindungen.</p><div class="next"><button class="btn" id="chk">Prüfen</button></div><div class="whys"></div>`;
   el.querySelectorAll('.sent').forEach(b=>{b.onclick=()=>{if(lock)return;const i=+b.dataset.i;if(mk.has(i))mk.delete(i);else mk.add(i);b.classList.toggle('mk',mk.has(i));b.setAttribute('aria-pressed',String(mk.has(i)));sTick();el.querySelector('#mc').textContent=mk.size}});
   el.querySelector('#chk').onclick=()=>{if(!mk.size){el.querySelector('.whys').innerHTML='<div>Tippe erst die Sätze an, die dir verdächtig vorkommen.</div>';return}
     lock=true;el.querySelector('#chk').disabled=true;let found=0,fa=0;
-    el.querySelectorAll('.sent').forEach(b=>{const i=+b.dataset.i,f=HAL[i][1];b.classList.remove('mk');if(f&&mk.has(i)){found++;b.classList.add('f')}else if(f)b.classList.add('miss');else if(mk.has(i)){fa++;b.classList.add('fp')}});
+    el.querySelectorAll('.sent').forEach(b=>{const i=+b.dataset.i,f=H[i][1];b.classList.remove('mk');if(f&&mk.has(i)){found++;b.classList.add('f')}else if(f)b.classList.add('miss');else if(mk.has(i)){fa++;b.classList.add('fp')}});
     const sc=Math.max(0,found-fa);
-    el.querySelector('.whys').innerHTML=`<div class="fb show ${sc===3?'ok':'bad'}"><b>${found} von 3 Erfindungen entlarvt${fa?`, ${fa} korrekte Aussage${fa>1?'n':''} zu Unrecht verdächtigt`:''}.</b> Rot umrandet: erfunden und gefunden. Rot gestrichelt: erfunden, aber übersehen.</div>`+HAL.filter(h=>h[1]).map(h=>`<div><b>„${h[0].slice(0,50)}…“</b><br>${h[2]}</div>`).join('');
-    if(sc===3){sOk();mood('wow','Meisterdetektiv!')}else{sBad();mood('happy','Merke: Halluzinationen verstecken sich zwischen echten Fakten.')}
-    done(sc,3)}};
+    el.querySelector('.whys').innerHTML=`<div class="fb show ${sc===NF?'ok':'bad'}"><b>${found} von ${NF} Erfindungen entlarvt${fa?`, ${fa} korrekte Aussage${fa>1?'n':''} zu Unrecht verdächtigt`:''}.</b> Rot umrandet: erfunden und gefunden. Rot gestrichelt: erfunden, aber übersehen.</div>`+H.filter(h=>h[1]).map(h=>`<div><b>„${h[0].slice(0,50)}…“</b><br>${h[2]}</div>`).join('');
+    if(sc===NF){sOk();mood('wow','Meisterdetektiv!')}else{sBad();mood('happy','Merke: Halluzinationen verstecken sich zwischen echten Fakten.')}
+    done(sc,NF)}};
 
 const RED=[['Sehr geehrte Damen und Herren, mein Name ist',0],['Sabine Krüger',1,'NAME'],[', Kundennummer',0],['KD-482913',1,'KUNDENNR.'],['. Seit drei Wochen funktioniert mein',0],['Router',2],['nicht, obwohl der Techniker schon zweimal da war. Ich wohne in der',0],['Lindenstraße 14, 50667 Köln',1,'ADRESSE'],['. Rufen Sie mich bitte unter',0],['0221 555 0192',1,'TELEFON'],['an oder schreiben Sie an',0],['s.krueger@beispiel.de',1,'E-MAIL'],['. Ich bin sehr',0],['verärgert',2],['und erwarte eine',0],['schnelle Lösung',2],['.',0]];
 R.redact=(s,el,done)=>{const mk=new Set();let lock=false;const NP=RED.filter(r=>r[1]===1).length;
@@ -1200,21 +1449,21 @@ R.prompt=(s,el,done)=>{const on=new Set();let fin=false;
 const view=$('#view');
 let cur=null;
 const total=()=>st.lv?Object.values(D()).reduce((a,d)=>a+(d.pts||0),0)+(EXm()&&EXm().passed?EXm().score*10:0):0;
-const ndone=()=>STATIONS.filter(s=>D()[s.id]).length;
-const updPts=()=>{$('#pts').textContent=total();$('#lvt').textContent=st.lv?LV[st.lv].s:'Stufe wählen'};
+const ndone=()=>ST().filter(s=>D()[s.id]).length;
+const updPts=()=>{$('#pts').textContent=total();$('#lvt').textContent=st.lv?LV[st.lv].s:'Stufe wählen';document.body.classList.toggle('kid',st.lv>=4);document.body.classList.toggle('kid1',st.lv===4)};
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-const nterms=()=>STATIONS.reduce((a,s)=>a+(D()[s.id]?TS(s).length:0),0),allterms=()=>STATIONS.reduce((a,s)=>a+TS(s).length,0);
+const nterms=()=>ST().reduce((a,s)=>a+(D()[s.id]?TS(s).length:0),0),allterms=()=>ST().reduce((a,s)=>a+TS(s).length,0);
 
 function home(){
   if(!st.lv)return levels();const L=LV[st.lv];
-  const nd=ndone(),nx=STATIONS.find(s=>!D()[s.id]);
-  view.innerHTML=`<section class="hero band"><div class="wrap"><div><a class="lvchip" href="#stufe">${sign(L.sg[0],L.sg[1])}${L.s}: ${L.n} · ändern</a><h1>Mach deinen KI-Führerschein</h1><p>Neun Fahrstunden, eine Theorieprüfung, Klasse ${L.cls}. ${L.get} Mit vielen Experimenten zum Selbermachen. Dauer: etwa ${L.min} Minuten, jederzeit unterbrechbar.</p>
-  <div class="prog"><span class="bar"><i style="width:${nd/NS*100}%"></i></span><b>${nd} von ${NS} Fahrstunden · ${nterms()} von ${allterms()} Lexikon-Begriffen</b></div>
-  <div class="next">${nx?`<a class="btn y" href="#station-${nx.id}">${nd?'Weiter mit':'Los geht’s:'} ${nx.title}</a>`:`<a class="btn y" href="#pruefung">${EXm()&&EXm().passed?'Führerschein ansehen':'Zur Theorieprüfung'}</a>`}</div></div>${kai(nd===NS?'wow':'happy')}</div></section>
+  const nd=ndone(),nx=ST().find(s=>!D()[s.id]);
+  view.innerHTML=`<section class="hero band"><div class="wrap"><div><a class="lvchip" href="#stufe">${sign(L.sg[0],L.sg[1])}${L.s}: ${L.n} · ändern</a><h1>Mach deinen KI-Führerschein</h1><p>${NUMW(NSF())} Fahrstunden, ${st.lv>=4?'ein Abschluss-Quiz':'eine Theorieprüfung'}, Klasse ${L.cls}. ${L.get} Mit vielen Experimenten zum Selbermachen. Dauer: etwa ${L.min} Minuten, jederzeit unterbrechbar.</p>
+  <div class="prog"><span class="bar"><i style="width:${nd/NSF()*100}%"></i></span><b>${nd} von ${NSF()} Fahrstunden · ${nterms()} von ${allterms()} Lexikon-Begriffen</b></div>
+  <div class="next">${nx?`<a class="btn y" href="#station-${nx.id}">${nd?'Weiter mit':'Los geht’s:'} ${nx.title}</a>`:`<a class="btn y" href="#pruefung">${EXm()&&EXm().passed?'Führerschein ansehen':(st.lv>=4?'Zum Abschluss-Quiz':'Zur Theorieprüfung')}</a>`}</div></div>${kai(nd===NSF()?'wow':'happy')}</div></section>
   <section class="mapband"><div class="map" id="map"><svg aria-hidden="true"></svg></div>
   <div class="maprow"><span>Tipp: Du kannst jede Fahrstunde jederzeit wiederholen und deine Sterne verbessern.</span><span class="confirm" id="rst"><button class="btn g s" id="rb">Fortschritt dieser Stufe zurücksetzen</button></span></div></section>`;
   const map=$('#map');
-  const nodes=[...STATIONS.map(s=>({h:'#station-'+s.id,t:s.title,sub:'Fahrstunde '+s.id,sg:s.sign,d:D()[s.id]})),{h:'#pruefung',t:'Theorieprüfung',sub:nd===NS?'Bereit!':'nach allen Fahrstunden',sg:['ziel',''],lock:nd<NS,d:EXm()&&EXm().passed?{stars:3}:null}];
+  const nodes=[...ST().map(s=>({h:'#station-'+s.id,t:s.title,sub:'Fahrstunde '+s.id,sg:s.sign,d:D()[s.id]})),{h:'#pruefung',t:EXN(),sub:nd===NSF()?'Bereit!':'nach allen Fahrstunden',sg:['ziel',''],lock:nd<NSF(),d:EXm()&&EXm().passed?{stars:3}:null}];
   const ci0=nodes.findIndex(n=>!n.d),curI=ci0<0?nodes.length-1:ci0;
   let anim=drive;drive=null;const g=GEN;
   const draw=()=>{const Wd=map.clientWidth;if(!Wd)return;const cols=Wd>=980?5:Wd>=640?4:Wd>=430?3:2,rows=Math.ceil(nodes.length/cols),padX=Math.min(110,Math.max(66,Wd*.12)),rowH=Wd<640?196:182,top=92,H=top+(rows-1)*rowH+130;
@@ -1251,32 +1500,44 @@ function home(){
     $('#ry').onclick=()=>{st.done[st.lv]={};st.exam[st.lv]=null;save();updPts();route()};$('#rn').onclick=route};
 }
 
-function levels(){
-  const sc=l=>{const d=st.done[l]||{},n=STATIONS.filter(s=>d[s.id]).length,e=st.exam[l];return e&&e.passed?'Führerschein bestanden':n?`${n} von ${NS} Fahrstunden geschafft`:'noch nicht begonnen'};
-  const ans=[null,null,null];
-  lessonShell('Wähle deine Stufe','KI-Führerschein · drei Klassen',['info','?'],'');
-  mood('happy',st.lv?`Du bist gerade in ${LV[st.lv].s}. Du kannst jederzeit wechseln, dein Fortschritt bleibt in jeder Stufe erhalten.`:'Hallo, ich bin Kai, dein Fahrlehrer! Wie viel weißt du schon über KI? Wähle deine Stufe oder lass dir unten eine empfehlen.');
+function levels(gp){
+  if(gp===undefined)gp=st.lv>=4?1:0;
+  const sc=l=>{const d=st.done[l]||{},SL=l>=4?KSTATIONS:STATIONS,n=SL.filter(s=>d[s.id]).length,e=st.exam[l];return e&&e.passed?'Führerschein bestanden':n?`${n} von ${SL.length} Fahrstunden geschafft`:'noch nicht begonnen'};
+  const card=l=>{const L=LV[l];return`<button class="lvc" data-l="${l}">${sign(L.sg[0],L.sg[1])}<span class="k">${L.s} · Klasse ${L.cls}</span><h3>${L.n}</h3><p><b>Für dich, wenn:</b> ${L.who}</p><p><b>Du lernst:</b> ${L.get}</p><span class="meta">etwa ${L.min} Minuten · ${sc(l)}</span></button>`};
+  lessonShell('Wähle deine Stufe','KI-Führerschein · für Erwachsene und Kinder',['info','?'],'');
   const stage=$('#stage');
-  stage.innerHTML=`<div class="lvs">${[1,2,3].map(l=>{const L=LV[l];return`<button class="lvc" data-l="${l}">${sign(L.sg[0],L.sg[1])}<span class="k">${L.s} · Klasse ${L.cls}</span><h3>${L.n}</h3><p><b>Für dich, wenn:</b> ${L.who}</p><p><b>Du lernst:</b> ${L.get}</p><span class="meta">etwa ${L.min} Minuten · ${sc(l)}</span></button>`}).join('')}</div>
-  <div class="eh"><h3>Unsicher? Drei kurze Fragen</h3><p class="note" style="margin:0">Danach empfehlen wir dir eine Stufe. Wählen kannst du trotzdem frei.</p>${EH.map((q,i)=>`<div class="ehq"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}" aria-pressed="false">${o}</button>`).join('')}</div></div>`).join('')}<div class="fb" id="ehr" aria-live="polite"></div></div>`;
-  const paint=rec=>stage.querySelectorAll('.lvc').forEach(c=>{const l=+c.dataset.l,t=l===rec?'Empfohlen':l===st.lv?'Aktuell':'';c.classList.toggle('rec',l===rec);c.classList.toggle('cur',l===st.lv);let bd=c.querySelector('.badge');if(!t){if(bd)bd.remove();return}if(!bd){c.insertAdjacentHTML('afterbegin','<span class="badge"></span>');bd=c.querySelector('.badge')}bd.textContent=t});
-  paint(0);
-  stage.querySelectorAll('.lvc').forEach(b=>{b.onclick=()=>{st.lv=+b.dataset.l;save();updPts();sOk();goHome()}});
-  stage.querySelectorAll('.ehq .opt').forEach(b=>{b.onclick=()=>{const q=+b.dataset.q;ans[q]=+b.dataset.a;b.parentNode.querySelectorAll('.opt').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});sTick();
-    if(ans.some(a=>a===null))return;
-    const rec=[...ans].sort((x,y)=>x-y)[1]+1,L=LV[rec];paint(rec);
-    const r=$('#ehr');r.className='fb show ok';r.innerHTML=`<b>Unsere Empfehlung: ${L.s}, ${L.n}.</b> ${L.who} Tippe oben auf die gelb markierte Karte, um loszulegen.`;
-    mood('wow',`Ich empfehle dir ${L.s}: ${L.n}.`);
-    stage.querySelector('.lvc.rec').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})}
+  const draw=foc=>{const ans=[null,null,null];
+    mood('happy',gp?(st.lv>=4?`Du bist gerade bei ${LV[st.lv].s}. Du kannst jederzeit wechseln, dein Fortschritt bleibt erhalten.`:'Hallo, ich bin Kai! Wie alt bist du? Tippe auf deine Altersgruppe. Ein Erwachsener kann dir beim Lesen helfen.'):(st.lv&&st.lv<4?`Du bist gerade in ${LV[st.lv].s}. Du kannst jederzeit wechseln, dein Fortschritt bleibt in jeder Stufe erhalten.`:'Hallo, ich bin Kai, dein Fahrlehrer! Wie viel weißt du schon über KI? Wähle deine Stufe oder lass dir unten eine empfehlen.'));
+    stage.innerHTML=`<div class="tabs lvtabs" role="tablist" aria-label="Zielgruppe">${['Erwachsene und Beruf','Kinder und Jugendliche'].map((t,i)=>`<button class="tab ${i===gp?'on':''}" role="tab" aria-selected="${i===gp}" data-g="${i}">${t}</button>`).join('')}</div>`+(gp?`<p class="kidnote"><b>Für Eltern und Lehrkräfte:</b> Inhalte und Sprache sind nach Alter aufbereitet. Mit den Jüngsten am besten gemeinsam spielen. Ein Vorlese-Knopf hilft beim Lesen. Der Spielstand wird nur auf diesem Gerät gespeichert.</p><div class="lvs">${[4,5,6].map(card).join('')}</div>`:`<div class="lvs">${[1,2,3].map(card).join('')}</div>
+    <div class="eh"><h3>Unsicher? Drei kurze Fragen</h3><p class="note" style="margin:0">Danach empfehlen wir dir eine Stufe. Wählen kannst du trotzdem frei.</p>${EH.map((q,i)=>`<div class="ehq"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}" aria-pressed="false">${o}</button>`).join('')}</div></div>`).join('')}<div class="fb" id="ehr" aria-live="polite"></div></div>`);
+    if(gp)addRead();else if(st.lv<4){const r=$('#rd');if(r)r.remove()}
+    const paint=rec=>stage.querySelectorAll('.lvc').forEach(c=>{const l=+c.dataset.l,t=l===rec?'Empfohlen':l===st.lv?'Aktuell':'';c.classList.toggle('rec',l===rec);c.classList.toggle('cur',l===st.lv);let bd=c.querySelector('.badge');if(!t){if(bd)bd.remove();return}if(!bd){c.insertAdjacentHTML('afterbegin','<span class="badge"></span>');bd=c.querySelector('.badge')}bd.textContent=t});
+    paint(0);
+    stage.querySelectorAll('.lvtabs .tab').forEach(b=>{b.onclick=()=>{const g=+b.dataset.g;if(g===gp)return;gp=g;sTick();draw(true)}});
+    if(foc)stage.querySelector('.lvtabs .tab.on').focus();
+    stage.querySelectorAll('.lvc').forEach(b=>{b.onclick=()=>{st.lv=+b.dataset.l;save();updPts();sOk();goHome()}});
+    stage.querySelectorAll('.ehq .opt').forEach(b=>{b.onclick=()=>{const q=+b.dataset.q;ans[q]=+b.dataset.a;b.parentNode.querySelectorAll('.opt').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});sTick();
+      if(ans.some(a=>a===null))return;
+      const rec=[...ans].sort((x,y)=>x-y)[1]+1,L=LV[rec];paint(rec);
+      const r=$('#ehr');r.className='fb show ok';r.innerHTML=`<b>Unsere Empfehlung: ${L.s}, ${L.n}.</b> ${L.who} Tippe oben auf die gelb markierte Karte, um loszulegen.`;
+      mood('wow',`Ich empfehle dir ${L.s}: ${L.n}.`);
+      stage.querySelector('.lvc.rec').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})};
+  draw(false)}
+
+const addRead=()=>{if(!TTS||$('#rd'))return;const w=$('.lhead .wrap');if(!w)return;
+  w.insertAdjacentHTML('beforeend','<button class="rd" id="rd" type="button">🔊 Vorlesen</button>');const b=$('#rd');
+  b.onclick=()=>{try{if(speechSynthesis.speaking){speechSynthesis.cancel();return}}catch(e){}
+    const bub=$('#coach .bub'),sg=$('#stage .step')||$('#stage');const t=[bub&&bub.innerText,sg&&sg.innerText].filter(Boolean).join('. ');
+    if(!speak(t)){b.disabled=true;b.textContent='Keine deutsche Vorlesestimme gefunden'}}};
 
 function lessonShell(h,sub,sg,dots){
   view.innerHTML=`<section class="lhead band"><div class="wrap">${sign(sg[0],sg[1])}<span class="k">${sub}</span><h2>${h}</h2>${dots?`<div class="dots">${dots}</div>`:''}</div><div class="strip"></div></section>
-  <section class="band"><div class="lesson"><div class="coach" id="coach"><span class="kslot">${kai('happy')}</span><div class="bub" aria-live="polite"></div></div><div class="stage" id="stage"></div></div></section>`}
+  <section class="band"><div class="lesson"><div class="coach" id="coach"><span class="kslot">${kai('happy')}</span><div class="bub" aria-live="polite"></div></div><div class="stage" id="stage"></div></div></section>`;if(st.lv>=4)addRead()}
 
-function station(id){const S=STATIONS.find(s=>s.id===id);if(!S)return home();cur={S,i:0,ok:0,tot:0,steps:SS(S)};step()}
+function station(id){const S=ST().find(s=>s.id===id);if(!S)return home();cur={S,i:0,ok:0,tot:0,steps:SS(S)};step()}
 function step(){
   cleanup();const{S,i}=cur,s=cur.steps[i];
-  lessonShell(S.title,`Fahrstunde ${S.id} von ${NS} · Schritt ${i+1} von ${cur.steps.length}`,S.sign,cur.steps.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join(''));
+  lessonShell(S.title,`Fahrstunde ${S.id} von ${NSF()} · Schritt ${i+1} von ${cur.steps.length}`,S.sign,cur.steps.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join(''));
   mood('happy',s.say||'');
   const stage=$('#stage');stage.innerHTML='<div class="step"></div><div class="next"></div>';
   const nx=stage.querySelector('.next');
@@ -1285,14 +1546,14 @@ function step(){
 function finish(){
   cleanup();const{S,ok,tot}=cur,r=tot?ok/tot:1,sn=r>=.9?3:r>=.6?2:1,pts=ok*10+30,prev=D()[S.id],first=!prev;
   D()[S.id]={stars:Math.max(sn,prev?prev.stars:0),pts:Math.max(pts,prev?prev.pts:0)};save();updPts();sWin();
-  const nx=STATIONS.find(s=>!D()[s.id]);
-  if(first)drive=[S.id-1,nx?nx.id-1:NS];
-  lessonShell(S.title,`Fahrstunde ${S.id} von ${NS} · geschafft`,S.sign,cur.steps.map(()=>'<i class="on"></i>').join(''));
+  const nx=ST().find(s=>!D()[s.id]);
+  if(first)drive=[S.id-1,nx?nx.id-1:NSF()];
+  lessonShell(S.title,`Fahrstunde ${S.id} von ${NSF()} · geschafft`,S.sign,cur.steps.map(()=>'<i class="on"></i>').join(''));
   mood(sn===3?'wow':'happy',sn===3?'Volle Punktzahl! Du bist ein Naturtalent.':'Fahrstunde bestanden! Weiter so.');
   $('#stage').innerHTML=`<div class="bigstars" role="img" aria-label="${sn} von 3 Sternen">${stars(sn)}</div><h3 style="margin-top:12px">${ok} von ${tot} Punkten beim ersten Versuch</h3><p>Du bekommst ${pts} Punkte und die Plakette „${S.title}“.</p>
   <div class="fact"><b>${S.fact[1]?'Wusstest du?':'Tipp'}</b><p style="margin:4px 0 0">${S.fact[0]}</p>${S.fact[1]?`<small>Quelle: ${S.fact[1]}</small>`:''}</div>
   <h4 style="margin-top:18px">Neu in deinem Lexikon</h4><div class="newt">${TS(S).map(t=>`<span>${t[0]}</span>`).join('')}</div>
-  <div class="next">${nx?`<button class="btn" id="go">Zur Karte und weiter: ${nx.title}</button>`:`<button class="btn y" id="go">Zur Karte und zur Prüfung</button>`}<a class="btn g" href="#lexikon">Lexikon ansehen</a>${sn<3?'<button class="btn g" id="again">Nochmal versuchen</button>':''}</div>`;
+  <div class="next">${nx?`<button class="btn" id="go">Zur Karte und weiter: ${nx.title}</button>`:`<button class="btn y" id="go">Zur Karte und ${st.lv>=4?'zum Quiz':'zur Prüfung'}</button>`}<a class="btn g" href="#lexikon">Lexikon ansehen</a>${sn<3?'<button class="btn g" id="again">Nochmal versuchen</button>':''}</div>`;
   $('#go').onclick=goHome;
   const ag=$('#again');if(ag)ag.onclick=()=>{station(S.id);scrollTo(0,0)};
   scrollTo(0,0)}
@@ -1300,38 +1561,38 @@ function finish(){
 function lexikon(){
   const n=nterms();
   view.innerHTML=`<section class="lhead band"><div class="wrap">${sign('info','A–Z')}<span class="k">${n} von ${allterms()} Begriffen freigeschaltet · ${LV[st.lv].s}</span><h2>Dein KI-Lexikon</h2></div><div class="strip"></div></section><section class="band"><div class="wrap"><div class="field"><label for="lq" class="sr">Begriff suchen</label><input id="lq" placeholder="Begriff suchen" autocomplete="off"></div><div id="lx"></div></div></section>`;
-  const draw=()=>{const q=$('#lq').value.trim().toLowerCase();$('#lx').innerHTML=STATIONS.map(s=>{const u=!!D()[s.id],T=TS(s).filter(t=>!q||t[0].toLowerCase().includes(q)||(u&&t[1].toLowerCase().includes(q)));if(!T.length)return'';
+  const draw=()=>{const q=$('#lq').value.trim().toLowerCase();$('#lx').innerHTML=ST().map(s=>{const u=!!D()[s.id],T=TS(s).filter(t=>!q||t[0].toLowerCase().includes(q)||(u&&t[1].toLowerCase().includes(q)));if(!T.length)return'';
     return `<div class="lexh">${sign(s.sign[0],s.sign[1])}<h3 style="margin:0">${s.title}</h3></div><div class="lex">${T.map(t=>`<div class="${u?'':'lk'}"><b>${t[0]}</b><p>${u?t[1]:`Wird in Fahrstunde ${s.id} freigeschaltet.`}</p></div>`).join('')}</div>`}).join('')||'<p style="margin-top:16px">Kein Begriff gefunden.</p>'};
   $('#lq').oninput=draw;draw()}
 
 function exam(){
   if(EXm()&&EXm().passed)return license();
-  const qs=examPool();let k=0,ok=0;const wrong=[];const need=12;
+  const qs=examPool();let k=0,ok=0;const wrong=[];const need=LV[st.lv].need||12;
   const ask=()=>{const q=qs[k];
-    lessonShell('Theorieprüfung',`Frage ${k+1} von ${qs.length} · zum Bestehen brauchst du ${need} richtige`,['ziel',''],qs.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join(''));
-    mood('happy',k===0?'Jetzt gilt’s! 15 Fragen aus den Fahrstunden deiner Stufe. Ruhig bleiben, du hast das gelernt.':`Weiter geht’s. Bisher ${ok} richtig.`);
+    lessonShell(EXN(),`Frage ${k+1} von ${qs.length} · zum Bestehen brauchst du ${need} richtige`,['ziel',''],qs.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join(''));
+    mood('happy',k===0?(st.lv>=4?`Jetzt kommt das Abschluss-Quiz! ${qs.length} Fragen zu allem, was du gelernt hast. Du schaffst das!`:`Jetzt gilt’s! ${qs.length} Fragen aus den Fahrstunden deiner Stufe. Ruhig bleiben, du hast das gelernt.`):`Weiter geht’s. Bisher ${ok} richtig.`);
     const stage=$('#stage');stage.innerHTML='<div class="step"></div><div class="next"></div>';
     R.mc({q:q[0],opts:shuffle(q[1]).map(o=>[o[0],o[1],o[1]?q[2]:''])},stage.firstChild,o=>{ok+=o;if(!o)wrong.push(q);
       const nx=stage.querySelector('.next');nx.innerHTML=`<button class="btn">${k<qs.length-1?'Nächste Frage':'Auswertung'}</button>`;nx.firstChild.onclick=()=>{k++;if(k<qs.length)ask();else result();scrollTo(0,0)}})};
   const result=()=>{
     if(ok>=need){st.exam[st.lv]={passed:true,score:ok,of:qs.length,date:new Date().toLocaleDateString('de-DE')};save();updPts();sWin();license();return}
-    lessonShell('Theorieprüfung','Leider nicht bestanden',['ziel',''],'');sBad();
+    lessonShell(EXN(),'Leider nicht bestanden',['ziel',''],'');sBad();
     mood('sad','Kopf hoch! Schau dir an, was noch hakt, und probier es gleich nochmal.');
-    $('#stage').innerHTML=`<h3>${ok} von ${qs.length} richtig</h3><p>Zum Bestehen brauchst du ${need} richtige Antworten. Das solltest du dir noch einmal ansehen:</p><div class="wrong">${wrong.map(q=>`<div><b>${q[0]}</b><br>Richtig: ${q[1].find(o=>o[1])[0]} ${q[2]}</div>`).join('')}</div><div class="next"><button class="btn" id="retry">Prüfung wiederholen</button><a class="btn g" href="#lexikon">Im Lexikon nachlesen</a><button class="btn g" id="tomap">Zur Karte</button></div>`;
+    $('#stage').innerHTML=`<h3>${ok} von ${qs.length} richtig</h3><p>Zum Bestehen brauchst du ${need} richtige Antworten. Das solltest du dir noch einmal ansehen:</p><div class="wrong">${wrong.map(q=>`<div><b>${q[0]}</b><br>Richtig: ${q[1].find(o=>o[1])[0]} ${q[2]}</div>`).join('')}</div><div class="next"><button class="btn" id="retry">${st.lv>=4?'Quiz nochmal spielen':'Prüfung wiederholen'}</button><a class="btn g" href="#lexikon">Im Lexikon nachlesen</a><button class="btn g" id="tomap">Zur Karte</button></div>`;
     $('#retry').onclick=()=>{exam();scrollTo(0,0)};$('#tomap').onclick=goHome};
   ask()}
 function license(){
-  lessonShell('Bestanden!','Theorieprüfung · Dein KI-Führerschein',['ziel',''],'');
-  mood('wow','Herzlichen Glückwunsch! Ab jetzt fährst du sicher mit KI. Denk an die Verkehrsregeln: prüfen, schützen, präzise prompten.');
+  lessonShell('Bestanden!',EXN()+' · Dein KI-Führerschein',['ziel',''],'');
+  mood('wow',st.lv>=4?'Super gemacht! Du hast den KI-Führerschein Junior. Denk immer an deine KI-Regeln!':'Herzlichen Glückwunsch! Ab jetzt fährst du sicher mit KI. Denk an die Verkehrsregeln: prüfen, schützen, präzise prompten.');
   const e=EXm();
-  $('#stage').innerHTML=`<div class="lic"><div class="lic-top">${sign('info','KI')}<div><b>KI-Führerschein</b><small>Klasse ${LV[st.lv].cls} · ${LV[st.lv].s}: ${LV[st.lv].n}</small></div></div>
-   <div class="lic-body"><div class="lic-photo">${kai('happy')}</div><dl><dt>Name</dt><dd id="ln">${esc(st.name||'Dein Name')}</dd><dt>Bestanden</dt><dd>${esc(e.date)}</dd><dt>Prüfung</dt><dd>${e.score} von ${e.of||15} richtig</dd><dt>Punkte</dt><dd>${total()}</dd></dl></div>
-   <div class="lic-st" aria-label="Plaketten aller Fahrstunden">${STATIONS.map(s=>sign(s.sign[0],s.sign[1])).join('')}</div><div class="lic-note">Kein amtliches Dokument, aber ein echter Lernerfolg.</div></div>
-   <div class="field"><label for="nm" class="sr">Dein Name</label><input id="nm" placeholder="Deinen Namen eintragen" value="${esc(st.name)}" maxlength="40" autocomplete="name"><button class="btn g" id="cp">Ergebnis kopieren</button></div><p class="note" id="cpm"></p>
-   <h3 style="margin-top:22px">Deine Verkehrsregeln für den KI-Alltag</h3><ol class="loop"><li><b>Prüfen</b>KI-Output nie blind übernehmen. Zahlen, Zitate und Quellen gegenchecken.</li><li><b>Schützen</b>Keine sensiblen Daten in öffentliche Tools. Im Zweifel anonymisieren oder das Firmen-Tool nutzen.</li><li><b>Präzise prompten</b>Rolle, Kontext, Zielgruppe, Format, Tonalität.</li><li><b>Mensch entscheidet</b>KI bereitet vor, du gibst frei und verantwortest.</li></ol>
-   <div class="next">${st.lv<3?`<button class="btn y" id="nxl">Weiter mit ${LV[st.lv+1].s}: ${LV[st.lv+1].n}</button>`:''}<button class="btn g" id="tomap">Zur Karte</button><a class="btn g" href="#lexikon">Lexikon</a><button class="btn g" id="rex">Prüfung erneut ablegen</button></div>`;
+  $('#stage').innerHTML=`<div class="lic"><div class="lic-top">${sign('info','KI')}<div><b>KI-Führerschein${st.lv>=4?' Junior':''}</b><small>Klasse ${LV[st.lv].cls} · ${LV[st.lv].s}: ${LV[st.lv].n}</small></div></div>
+   <div class="lic-body"><div class="lic-photo">${kai('happy')}</div><dl><dt>Name</dt><dd id="ln">${esc(st.name||'Dein Name')}</dd><dt>Bestanden</dt><dd>${esc(e.date)}</dd><dt>${st.lv>=4?'Quiz':'Prüfung'}</dt><dd>${e.score} von ${e.of||15} richtig</dd><dt>Punkte</dt><dd>${total()}</dd></dl></div>
+   <div class="lic-st" aria-label="Plaketten aller Fahrstunden">${ST().map(s=>sign(s.sign[0],s.sign[1])).join('')}</div><div class="lic-note">Kein amtliches Dokument, aber ein echter Lernerfolg.</div></div>
+   <div class="field"><label for="nm" class="sr">${st.lv>=4?'Dein Vorname':'Dein Name'}</label><input id="nm" placeholder="${st.lv>=4?'Deinen Vornamen eintragen':'Deinen Namen eintragen'}" value="${esc(st.name)}" maxlength="40" autocomplete="name"><button class="btn g" id="cp">Ergebnis kopieren</button></div><p class="note" id="cpm"></p>
+   ${st.lv>=4?KRULES():`<h3 style="margin-top:22px">Deine Verkehrsregeln für den KI-Alltag</h3><ol class="loop"><li><b>Prüfen</b>KI-Output nie blind übernehmen. Zahlen, Zitate und Quellen gegenchecken.</li><li><b>Schützen</b>Keine sensiblen Daten in öffentliche Tools. Im Zweifel anonymisieren oder das Firmen-Tool nutzen.</li><li><b>Präzise prompten</b>Rolle, Kontext, Zielgruppe, Format, Tonalität.</li><li><b>Mensch entscheidet</b>KI bereitet vor, du gibst frei und verantwortest.</li></ol>`}
+   <div class="next">${(st.lv<3||(st.lv>=4&&st.lv<6))?`<button class="btn y" id="nxl">Weiter mit ${LV[st.lv+1].s}: ${LV[st.lv+1].n}</button>`:''}<button class="btn g" id="tomap">Zur Karte</button><a class="btn g" href="#lexikon">Lexikon</a><button class="btn g" id="rex">${st.lv>=4?'Quiz nochmal spielen':'Prüfung erneut ablegen'}</button></div>`;
   $('#nm').oninput=ev=>{st.name=ev.target.value;$('#ln').textContent=st.name||'Dein Name';save()};
-  $('#cp').onclick=async()=>{const t=`Ich habe den KI-Führerschein bestanden (Klasse ${LV[st.lv].cls}, ${LV[st.lv].s}: ${LV[st.lv].n}): ${e.score} von ${e.of||15} Fragen richtig, ${total()} Punkte, alle ${NS} Fahrstunden absolviert.`;try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Kopiert!'}catch(x){$('#cpm').textContent=t}};
+  $('#cp').onclick=async()=>{const t=`Ich habe den KI-Führerschein${st.lv>=4?' Junior':''} bestanden (Klasse ${LV[st.lv].cls}, ${LV[st.lv].s}: ${LV[st.lv].n}): ${e.score} von ${e.of||15} Fragen richtig, ${total()} Punkte, alle ${NSF()} Fahrstunden absolviert.`;try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Kopiert!'}catch(x){$('#cpm').textContent=t}};
   $('#tomap').onclick=goHome;
   const nxl=$('#nxl');if(nxl)nxl.onclick=()=>{st.lv++;save();updPts();goHome()};
   $('#rex').onclick=()=>{st.exam[st.lv]=null;save();updPts();exam();scrollTo(0,0)}}
@@ -1339,9 +1600,9 @@ function license(){
 /* ================= routing ================= */
 function goHome(){if(location.hash&&location.hash!=='#')location.hash='';else route()}
 function route(){
-  cleanup();
+  cleanup();updPts();
   const h=location.hash.slice(1),m=h.match(/^station-(\d+)$/);
-  if(h==='stufe'||!st.lv)levels();else if(m&&+m[1]>=1&&+m[1]<=NS)station(+m[1]);else if(h==='pruefung')exam();else if(h==='lexikon')lexikon();else home();
+  if(h==='stufe'||h==='kinder'||!st.lv)levels(h==='kinder'?1:undefined);else if(m&&+m[1]>=1&&+m[1]<=NSF())station(+m[1]);else if(h==='pruefung')exam();else if(h==='lexikon')lexikon();else home();
   scrollTo(0,0)}
 $('#home').onclick=goHome;
 $('#snd').onclick=()=>{st.sound=!st.sound;save();sndIcon()};
