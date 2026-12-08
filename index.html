@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Führerschein</title>
+<meta name="claude:search" content="Ein interaktives Lernspiel für Einsteiger zu den Grundlagen der künstlichen Intelligenz. Ein kleines Auto fährt über eine Landkarte mit Verkehrsschildern durch neun Fahrstunden: was KI ist, wie Maschinen lernen, wie Sprachmodelle funktionieren, Halluzinationen, Datenschutz, Bias, EU AI Act, KI im Arbeitsalltag und Prompting. Mit vielen interaktiven Erklär-Grafiken, Mini-Spielen, einem KI-Lexikon, einer Theorieprüfung und einem spielerischen Führerschein.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playful game for adult beginners, friendly but never childish
+   IDEA a driving school: lessons on a landscape road map, traffic signs as stations, a theory test, a playful licence card
+   PICTURE top-down countryside map with a winding road, sign-post stations, trees and houses, and a little yellow car driving to the next lesson
+   COLOUR white ground, traffic-sign blue dominant, signal red accent, sign yellow for points; meadow field for the map; night road in dark
+   TYPE Barlow Condensed (DIN-like road-sign lettering) + Barlow
+   LAYOUT laptop: blue title band, full-width map below; lesson: coach column left, task right. phone: title, map, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#121a2e,#eef2fb);--mut:light-dark(#4a5570,#a9b4cc);--blue:light-dark(#1d4ed8,#5b84ff);--band:light-dark(#1d4ed8,#183594);--red:light-dark(#d62828,#ff6161);--yel:#ffc93c;--card:light-dark(#f2f5fb,#151e35);--card2:light-dark(#e7ecf7,#1d2843);--line:light-dark(#d5dcec,#2a3656);--field:light-dark(#dcecd2,#11231b);--field2:light-dark(#cfe4c3,#0d1d16);--tree1:light-dark(#3f8f3a,#1f5a2c);--tree2:light-dark(#6bb85a,#2f7a3c);--road:light-dark(#3a4152,#262c3b);--ok:light-dark(#157347,#4fd18c);--okbg:light-dark(#e3f5ea,#123326);--badbg:light-dark(#fde8e8,#3a1619)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{hyphens:auto;overflow-wrap:break-word;font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,56px)}
+h2{font-size:clamp(30px,4.4vw,44px)}
+h3{font-size:27px;margin-bottom:10px}
+h4{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;font:700 22px 'Barlow Condensed',sans-serif;white-space:nowrap}
+.brand svg{width:34px;height:34px;flex:none}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill .st{color:#d49a00}
+.icon{min-width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 10px;font-weight:700;text-decoration:none;color:var(--ink)}
+.icon svg{width:22px;height:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.y{background:var(--yel);color:#121a2e}
+.btn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.s{min-height:40px;padding:6px 14px;font-size:16px}
+.hero{background:var(--band);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center}
+.hero p{font-size:18px;max-width:62ch;color:#e6ecff}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.bar{height:12px;flex:1 1 180px;max-width:320px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:99px;transition:width .5s}
+.hero .kai{width:130px}
+.mapband{background:var(--field);padding:10px max(2vw,8px) 24px}
+.map{position:relative;max-width:1200px;margin:0 auto}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;width:max-content;transform:translate(-50%,-30px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--ink);text-decoration:none;z-index:2}
+.node .sg{width:60px;height:60px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28));transition:transform .2s}
+.node:hover .sg{transform:translateY(-3px) scale(1.06)}
+.node .lb{background:var(--bg);border-radius:10px;padding:5px 9px;box-shadow:0 2px 0 rgba(0,0,0,.15);line-height:1.15;hyphens:auto}
+.node .lb b{display:block;font:700 18px 'Barlow Condensed',sans-serif}
+.node .lb small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.node .stars{display:block;color:#d49a00;font-size:15px;letter-spacing:2px}
+.node.lock{cursor:not-allowed}
+.node.lock .sg{filter:grayscale(1) opacity(.6)}
+.maprow{max-width:1200px;margin:8px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--mut);font-size:15px}
+.lhead{background:var(--band);color:#fff;padding-block:18px 0}
+.lhead .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.lhead .sg{width:72px;height:72px;grid-row:span 2}
+.lhead .k{font-weight:600;color:#dbe4ff}
+.dots{display:flex;gap:6px;margin-top:12px;grid-column:1/-1}
+.dots i{height:8px;flex:1;max-width:60px;border-radius:9px;background:rgba(255,255,255,.25)}
+.dots i.on{background:var(--yel)}
+.dots i.cur{background:#fff}
+.strip{height:22px;margin:16px calc(-1*max(5vw,16px)) 0;background:#2b3142;position:relative}
+.strip::after{content:'';position:absolute;left:0;right:0;top:10px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 36px);opacity:.75}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1160px;margin:0 auto}
+.coach{display:flex;gap:12px;align-items:flex-end}
+.coach .kslot{width:74px;flex:none}
+.bub{background:var(--card);border-radius:16px 16px 16px 4px;padding:12px 16px;font-weight:500}
+@media(min-width:900px){.lesson{grid-template-columns:220px minmax(0,1fr);gap:40px}.coach{flex-direction:column;align-items:flex-start;position:sticky;top:90px;align-self:start}.coach .kslot{width:130px;order:2}.bub{border-radius:16px}}
+.stage{min-height:300px}
+.q{font-size:19px;font-weight:600;margin-bottom:14px}
+.learn>p{max-width:70ch}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt .why{display:block;margin-top:6px;font-weight:400;font-size:16px}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--card);display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg)}
+.fb.bad{background:var(--badbg)}
+.next{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;min-height:20px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;text-align:left;line-height:1.25}
+.chip.sel{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent)}
+.chip.done{border-color:var(--ok);background:var(--okbg);cursor:default;font-weight:500;font-size:15px;min-height:0;padding:6px 10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.lane{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;padding:12px;border-radius:14px;border:2px dashed var(--line);background:var(--card);cursor:pointer;min-height:110px}
+.lane:hover{border-color:var(--blue)}
+.lane>b{font:700 20px 'Barlow Condensed',sans-serif;display:flex;gap:8px;align-items:center}
+.lane>b svg{width:28px;height:28px;flex:none}
+.lane>small{color:var(--mut);font-size:14px}
+.lane .in{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:16px 0}
+.cmp>div{background:var(--card);border-radius:14px;padding:14px}
+.cmp p{margin:6px 0 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.flow span{padding:4px 10px;border-radius:8px;background:var(--bg);font-weight:600;font-size:15px}
+.flow em{font-style:normal;color:var(--mut)}
+.flow .hl{background:var(--blue);color:#fff}
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:14px 0;padding:0;list-style:none;counter-reset:l}
+.loop li{background:var(--card);border-radius:12px;padding:12px;counter-increment:l}
+.loop li b{display:block;font:700 20px 'Barlow Condensed',sans-serif}
+.loop li b::before{content:counter(l) '  ';color:var(--blue)}
+.wdg{margin:18px 0 6px;padding:clamp(12px,2vw,20px);border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.wdg .wh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wdg .wh span{font:700 13px Barlow,sans-serif;background:var(--yel);color:#121a2e;border-radius:6px;padding:2px 8px}
+.wdg .wh b{font:700 22px 'Barlow Condensed',sans-serif}
+.note{font-size:14px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tog{display:flex;align-items:center;gap:10px;width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:48px;cursor:pointer;text-align:left;font-weight:600;margin-bottom:8px}
+.tog .sw{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tog .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tog[aria-pressed=true] .sw{background:var(--blue)}
+.tog[aria-pressed=true] .sw::after{transform:translateX(16px)}
+.tog .wt{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.sky{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:2/1;background:#5fb2ff}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .big{position:absolute;left:14px;top:10px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1}
+.sky .big b{font:800 clamp(40px,7vw,60px) 'Barlow Condensed',sans-serif;display:block}
+.sky .big small{font-weight:600}
+.drop{animation:fall .7s linear infinite}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(60px)}}
+.tl{position:relative;height:96px;margin:8px 6px 4px}
+.tl .axis{position:absolute;left:0;right:0;top:46px;height:4px;border-radius:2px;background:var(--line)}
+.tl .win{position:absolute;top:30px;height:36px;background:color-mix(in srgb,#7fb7ff 30%,transparent);border-radius:6px}
+.tl .yr{position:absolute;top:74px;transform:translateX(-50%);font-size:13px;color:var(--mut);font-weight:600}
+.tl .dot{position:absolute;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid var(--bg);background:var(--blue);cursor:pointer;padding:0}
+.tl .dot.on{background:var(--yel);box-shadow:0 0 0 3px var(--blue)}
+.tlc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;background:var(--bg);border-radius:14px;padding:14px}
+.tlc .y{font:800 46px/1 'Barlow Condensed',sans-serif;color:var(--blue);grid-row:span 2}
+.px{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,190px)}
+.px button{aspect-ratio:1;border-radius:6px;border:0;background:var(--bg);cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px var(--line)}
+.px button.on{background:var(--ink);box-shadow:none}
+.dg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.dg .net{width:100%;max-width:280px;display:block;margin:0 auto 8px}
+.prob{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4em;gap:8px;align-items:center;margin-bottom:8px;font-weight:600}
+.prob .t{height:24px;border-radius:6px;background:var(--bg);overflow:hidden}
+.prob .t i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s}
+.prob.best .t i{background:var(--yel)}
+.prob>span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:520px){.dg{grid-template-columns:minmax(0,1fr)}.px{margin:0 auto}}
+.plot{position:relative;height:320px;background:var(--bg);border-radius:12px;overflow:hidden;cursor:crosshair}
+.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.plot.nc{cursor:default}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.stat{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:600}
+.stat b{font:800 26px 'Barlow Condensed',sans-serif;color:var(--blue)}
+.ebar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0;font-weight:600;font-size:15px}
+.ebar .t{height:16px;border-radius:5px;background:var(--bg);overflow:hidden}
+.ebar i{display:block;height:100%;transition:width .3s}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.tokin{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.toks span{padding:4px 7px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#121a2e}
+.attw{position:relative;padding-top:62px}.attw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.att{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;position:relative}
+.att span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;font-weight:700;font-size:19px;background:var(--bg)}
+.att span small{font-size:13px;color:var(--mut);font-weight:600}
+.att span.me{outline:3px solid var(--blue)}
+.ctx{font:600 clamp(24px,4vw,34px)/1.2 'Barlow Condensed',sans-serif;margin:8px 0 16px}
+.ctx u{text-decoration:none;display:inline-block;min-width:3.5em;border-bottom:3px solid var(--blue)}
+.temp{margin-top:18px;padding:16px;border-radius:14px;background:var(--card)}
+.temp ul{margin:10px 0 0;padding-left:20px}
+.cw{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0;padding:10px;border-radius:12px;background:var(--bg);position:relative}
+.cw i{width:30px;height:22px;border-radius:5px;background:var(--blue);display:block;font-style:normal;font-size:11px;color:#fff;text-align:center;line-height:22px}
+.cw i.out{background:var(--line);color:var(--mut)}
+.chat{background:var(--card);border-radius:16px;padding:16px}
+.chat .pr{font-size:15px;color:var(--mut);margin-bottom:8px}
+.sent{display:inline;border:0;background:none;padding:2px;border-radius:6px;cursor:pointer;text-align:left;line-height:1.75;font-size:17px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sent:hover{background:color-mix(in srgb,var(--yel) 35%,transparent)}
+.sent.mk{background:var(--yel);color:#121a2e}
+.sent.f{background:var(--badbg);color:var(--ink);outline:2px solid var(--red)}
+.sent.miss{outline:2px dashed var(--red)}
+.sent.fp{outline:2px dashed var(--mut)}
+.whys{margin-top:12px;display:grid;gap:8px}
+.whys>div{padding:10px 14px;border-radius:12px;background:var(--card);font-size:16px;margin:0}
+.ans{background:var(--bg);border-radius:12px;padding:14px;margin-top:10px}
+.tagp{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:14px;margin-bottom:6px}
+.tagp.r{background:var(--badbg);color:var(--red)}
+.tagp.g{background:var(--okbg);color:var(--ok)}
+.doc{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--bg);border-radius:10px;padding:10px;border-left:0;margin-top:8px}
+.doc mark{background:var(--yel);color:#121a2e;border-radius:3px;padding:0 2px}
+.fl svg{width:100%;display:block}
+.fl .lbls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;font-weight:600;margin-top:6px}
+.fl .lbls small{display:block;font-weight:400;color:var(--mut)}
+.fl .lbls span{hyphens:auto;overflow-wrap:anywhere}
+.red{line-height:2;font-size:17px;background:var(--bg);border-radius:12px;padding:14px}
+.red button{border:0;background:none;padding:1px 2px;border-radius:4px;cursor:pointer;font-size:17px}
+.red button:hover{background:color-mix(in srgb,var(--yel) 35%,transparent)}
+.red button.bk{background:#121a2e;color:#121a2e}
+.red button.ok2{background:var(--okbg);outline:2px solid var(--ok);color:var(--ink)}
+.red button.ms{outline:2px dashed var(--red)}
+.red button.fp{outline:2px dashed var(--mut);background:none;color:var(--ink)}
+.ppl{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:6px 8px;align-items:center;max-width:520px}
+.ppl b{font-size:15px}
+.ppl svg{width:100%;max-width:56px;display:block;margin:0 auto}
+.pyr{display:grid;gap:6px;justify-items:center;margin:6px 0 12px}
+.pyr button{border:0;padding:10px 14px;border-radius:10px;color:#fff;text-align:center;line-height:1.2;cursor:pointer;min-height:48px;transition:transform .15s}
+.pyr button:hover{transform:scale(1.02)}
+.pyr button.on{box-shadow:0 0 0 4px var(--yel)}
+.pyr b{display:block;font:700 19px 'Barlow Condensed',sans-serif}
+.pyr small{font-size:14px}
+.pdet{background:var(--bg);border-radius:14px;padding:14px}
+.pdet ul{margin:6px 0 0;padding-left:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-bottom:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;cursor:pointer;font:700 19px 'Barlow Condensed',sans-serif;min-height:110px;justify-content:center}
+.tile svg{width:46px;height:46px}
+.tile.on{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.asst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:stretch}
+.asst>div{background:var(--bg);border-radius:12px;padding:12px;font-size:15px}
+.asst>div b{display:block;font:700 18px 'Barlow Condensed',sans-serif;margin-bottom:4px}
+.asst code{font-size:13px;white-space:pre-wrap;display:block}
+.bubble{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px}
+.bubble.me{background:var(--blue);color:#fff;margin-left:20%}
+.agent{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;align-items:center}
+.agent svg{width:100%;max-width:240px}
+.agent ol{margin:0;padding-left:22px}
+.agent li{margin-bottom:6px;opacity:.35;transition:opacity .3s}
+.agent li.on{opacity:1}
+.spin{transform-origin:120px 120px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){.agent{grid-template-columns:minmax(0,1fr)}.agent svg{max-width:200px;margin:0 auto}}
+.onion{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:12px}
+.onion svg{width:100%;max-width:220px}
+.onion ol{margin:0;padding-left:22px}
+.onion li{margin-bottom:8px;color:var(--mut)}
+.onion li.on{color:var(--ink)}
+.onion li small{display:block;font-size:15px}
+@media(max-width:560px){.onion{grid-template-columns:minmax(0,1fr)}.onion svg{max-width:180px;margin:0 auto}}
+.mail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);margin-bottom:8px}
+.mail .s{font-weight:600}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:8px 12px;min-height:42px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button.on.sp{background:var(--red);color:#fff}
+.seg button.on.hm{background:var(--blue);color:#fff}
+@media(max-width:420px){.mail{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.feat{display:flex;flex-wrap:wrap;gap:6px}
+.feat span{padding:4px 10px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap}
+.feat .p{background:var(--badbg);color:var(--red)}
+.feat .n{background:color-mix(in srgb,var(--blue) 14%,var(--bg));color:var(--blue)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;margin-bottom:8px;background:var(--card)}
+.res.ok{background:var(--okbg)}
+.res.bad{background:var(--badbg)}
+.tag{font-weight:700;font-size:14px;white-space:nowrap}
+.blocks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.blk{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer;min-height:44px;max-width:100%;font-size:16px}
+.blk b{display:block;font-size:13px;color:var(--mut)}
+.blk.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg))}
+.ptext{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border-radius:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meter{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700}
+.meter .t{flex:1;height:14px;border-radius:9px;background:var(--card);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);transition:width .4s,background .4s}
+.out{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.out ul{margin:6px 0 10px;padding-left:20px}
+@media(max-width:700px){.pbo{position:sticky;top:64px;z-index:5}.pbo .out{max-height:42vh;overflow:auto;box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}}
+.fact{margin-top:18px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--yel) 22%,var(--bg))}
+.fact b{font-family:'Barlow Condensed',sans-serif;font-size:20px}
+.fact small{display:block;color:var(--mut);margin-top:4px}
+.newt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.newt span{background:var(--card);border-radius:8px;padding:4px 10px;font-weight:600;font-size:15px}
+.bigstars{font-size:52px;color:#d49a00;letter-spacing:6px;line-height:1}
+.lic{max-width:540px;border-radius:20px;padding:18px;background:linear-gradient(135deg,#1d4ed8,#2d8cff);color:#fff;box-shadow:0 14px 30px -14px rgba(13,30,90,.6);margin:0 0 16px;position:relative;overflow:hidden}
+.lic::before{content:'';position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.lic-top{display:flex;gap:12px;align-items:center;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:12px}
+.lic-top .sg{width:46px;height:46px}
+.lic-top b{font:800 30px 'Barlow Condensed',sans-serif;display:block;line-height:1}
+.lic-top small{color:#dbe6ff}
+.lic-body{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;margin-top:14px;align-items:center}
+.lic-photo{background:#e9f0ff;border-radius:12px;padding:6px}
+.lic dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:16px}
+.lic dt{color:#cfdcff}
+.lic dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.lic-st{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.lic-st .sg{width:30px;height:30px}
+.lic-note{font-size:13px;color:#dbe6ff;margin-top:10px}
+.field{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field input{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;flex:1 1 220px;max-width:360px}
+.wrong{margin-top:14px;display:grid;gap:8px}
+.wrong div{background:var(--card);border-radius:12px;padding:10px 14px;font-size:16px}
+.lex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}
+.lex div{background:var(--card);border-radius:14px;padding:14px}
+.lex div b{display:block;font:700 21px 'Barlow Condensed',sans-serif;margin-bottom:4px}
+.lex div.lk{opacity:.55}
+.lex div.lk p{font-style:italic}
+.lex p{margin:0;font-size:16px}
+.lexh{display:flex;gap:12px;align-items:center;margin-top:28px}
+.lexh .sg{width:36px;height:36px}
+.foot{padding:24px max(5vw,16px);color:var(--mut);font-size:14px;text-align:center}
+.confirm{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;left:0}
+body{position:relative}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .kai{display:none}.top .lbl{display:none}.prob{grid-template-columns:5.8em minmax(0,1fr) 3.8em}}
+@media(max-width:400px){.brand span{display:none}.node .lb b{font-size:16px}.lhead .sg{width:52px;height:52px}.lhead .wrap{gap:4px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" aria-label="Zur Karte"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="3" y="3" width="54" height="54" rx="10" fill="#1d4ed8"/><rect x="7" y="7" width="46" height="46" rx="7" fill="none" stroke="#fff" stroke-width="2.5"/><text x="30" y="39" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="24" fill="#fff">KI</text></svg><span>KI-Führerschein</span></button>
+  <span class="sp"></span>
+  <a class="icon" href="#lexikon" aria-label="KI-Lexikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg><span class="lbl">Lexikon</span></a>
+  <span class="pill" title="Punkte"><span class="st">★</span><span id="pts">0</span><span class="lbl">Punkte</span></span>
+  <button class="icon" id="snd" aria-label="Ton an oder aus"></button>
+</header>
+
+<main id="view"><p class="band">Das Spiel wird geladen …</p></main>
+<footer class="foot">Ein Lernspiel zu den Grundlagen der KI. Dein Fortschritt bleibt nur in diesem Browser gespeichert.</footer>
+
+<script>
+{
+/* ================= utilities ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const sig=z=>1/(1+Math.exp(-z));
+const de=x=>String(x).replace('.',',');
+const mixc=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let GEN=0;const OBS=[];
+const observe=(el,fn)=>{let q=0;const o=new ResizeObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fn()})});o.observe(el);OBS.push(o)};
+const cleanup=()=>{GEN++;while(OBS.length)OBS.pop().disconnect()};
+
+/* ================= state ================= */
+const KEY='ki-fuehrerschein-v2';
+const st={done:{},name:'',sound:true,exam:null};
+let drive=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const loadLS=()=>{try{const r=localStorage.getItem(KEY);if(r)Object.assign(st,JSON.parse(r))}catch(e){}};
+
+/* ================= sound ================= */
+let ac=null;
+function tone(seq){if(!st.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const[f,d,ty]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);t+=d*.75}}catch(e){}}
+const sOk=()=>tone([[660,.11],[990,.18]]),sBad=()=>tone([[196,.25,'triangle']]),sWin=()=>tone([[523,.12],[659,.12],[784,.12],[1047,.35]]),sTick=()=>tone([[880,.05]]);
+const sndIcon=()=>{$('#snd').innerHTML=st.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';$('#snd').setAttribute('aria-pressed',String(st.sound))};
+
+/* ================= drawings ================= */
+function kai(m){
+  const eyes=m==='wow'?'<circle cx="38" cy="52" r="6.5" fill="#0d1322"/><circle cx="62" cy="52" r="6.5" fill="#0d1322"/><circle cx="40" cy="50" r="2" fill="#fff"/><circle cx="64" cy="50" r="2" fill="#fff"/>'
+    :m==='sad'?'<path d="M32 54h12M56 54h12" stroke="#0d1322" stroke-width="4" stroke-linecap="round"/>'
+    :'<circle cx="38" cy="52" r="5" fill="#0d1322"/><circle cx="62" cy="52" r="5" fill="#0d1322"/><circle cx="39.5" cy="50.5" r="1.6" fill="#fff"/><circle cx="63.5" cy="50.5" r="1.6" fill="#fff"/>';
+  const mouth=m==='sad'?'<path d="M41 70q9-7 18 0" stroke="#0d1322" stroke-width="4" fill="none" stroke-linecap="round"/>':m==='wow'?'<ellipse cx="50" cy="68" rx="5" ry="6" fill="#0d1322"/>':'<path d="M39 64q11 10 22 0" stroke="#0d1322" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  return `<svg class="kai" viewBox="0 0 100 124" aria-hidden="true"><ellipse cx="50" cy="118" rx="30" ry="5" fill="#000" opacity=".16"/><path d="M50 26V13" stroke="#163aa3" stroke-width="4"/><circle cx="50" cy="10" r="7" fill="#ffc93c"/><circle cx="48" cy="8" r="2.4" fill="#fff" opacity=".7"/><rect x="29" y="84" width="42" height="30" rx="11" fill="#1d4ed8"/><path d="M29 100h42v3a11 11 0 0 1-11 11H40a11 11 0 0 1-11-11z" fill="#163aa3"/><rect x="40" y="92" width="20" height="13" rx="3" fill="#fff"/><text x="50" y="103" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="12" fill="#d62828">KI</text><rect x="8" y="44" width="10" height="22" rx="5" fill="#163aa3"/><rect x="82" y="44" width="10" height="22" rx="5" fill="#163aa3"/><rect x="14" y="24" width="72" height="62" rx="21" fill="#2f62ef"/><path d="M14 62h72v3a21 21 0 0 1-21 21H35a21 21 0 0 1-21-21z" fill="#2350d6"/><path d="M24 30q26-9 52 0" stroke="#7fa2ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="36" width="56" height="42" rx="13" fill="#eaf0ff"/>${eyes}${mouth}<circle cx="29" cy="64" r="3.5" fill="#ff9aa8" opacity=".75"/><circle cx="71" cy="64" r="3.5" fill="#ff9aa8" opacity=".75"/></svg>`;
+}
+function sign(k,g){
+  const t=(fill,size,y)=>`<text x="30" y="${y||37}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="${size||22}" fill="${fill}">${g}</text>`;
+  let b='';
+  if(k==='info')b=`<rect x="3" y="3" width="54" height="54" rx="9" fill="#1d4ed8"/><rect x="7" y="7" width="46" height="46" rx="6" fill="none" stroke="#fff" stroke-width="2.5"/>${t('#fff')}`;
+  else if(k==='gebot')b=`<circle cx="30" cy="30" r="27" fill="#1d4ed8"/><circle cx="30" cy="30" r="23" fill="none" stroke="#fff" stroke-width="2.5"/>${t('#fff')}`;
+  else if(k==='warn')b=`<path d="M30 5L56 52H4z" fill="#fff" stroke="#d62828" stroke-width="6" stroke-linejoin="round"/>${t('#121a2e',24,46)}`;
+  else if(k==='stop')b=`<path d="M19 3h22l16 16v22L41 57H19L3 41V19z" fill="#d62828"/><path d="M20.5 7h19L53 20.5v19L39.5 53h-19L7 39.5v-19z" fill="none" stroke="#fff" stroke-width="2.5"/>${t('#fff',15,35)}`;
+  else if(k==='verbot')b=`<circle cx="30" cy="30" r="27" fill="#fff"/><circle cx="30" cy="30" r="23" fill="none" stroke="#d62828" stroke-width="7"/>${t('#121a2e')}`;
+  else if(k==='prio')b=`<path d="M30 3L57 30L30 57L3 30z" fill="#fff"/><path d="M30 11L49 30L30 49L11 30z" fill="#ffc93c"/>${t('#121a2e',16,35)}`;
+  else if(k==='ziel'){b='<rect x="3" y="3" width="54" height="54" rx="9" fill="#121a2e"/>';for(let r=0;r<4;r++)for(let c=0;c<4;c++)if((r+c)%2===0)b+=`<rect x="${8+c*11}" y="${8+r*11}" width="11" height="11" fill="#fff"/>`}
+  return `<svg class="sg" viewBox="0 0 60 60" aria-hidden="true">${b}</svg>`;
+}
+const person=(c,w)=>`${w?'<path d="M-13 -34q0-17 13-17t13 17v17h-26z" fill="#6b3f22"/>':''}<circle cx="0" cy="-34" r="11" fill="#e8b48f"/>${w?'<path d="M-11 -37q2-12 11-12t11 12q-5-5-11-5t-11 5z" fill="#6b3f22"/>':'<path d="M-11 -38q2-12 11-12t11 12q-4-6-11-6t-11 6z" fill="#4a3426"/>'}<path d="M-20 22v-34q0-14 20-14t20 14v34z" fill="${c}"/>${w?'':'<path d="M-6 -26l6 8 6-8z" fill="#fff"/><path d="M-2 -20h4l2 18-4 5-4-5z" fill="#a51d24"/>'}`;
+const car=()=>`<g><rect x="-19" y="-9" width="40" height="22" rx="8" fill="rgba(0,0,0,.25)"/><rect x="-21" y="-12" width="42" height="24" rx="8" fill="#ffc93c"/><rect x="-21" y="-12" width="42" height="24" rx="8" fill="none" stroke="#b37f00" stroke-width="1.5"/><rect x="3" y="-9" width="9" height="18" rx="3" fill="#1d2a44"/><rect x="-14" y="-9" width="6" height="18" rx="2" fill="#1d2a44"/><rect x="-7" y="-10" width="9" height="20" rx="2" fill="#ffd970"/><text x="-2.5" y="3.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="9" fill="#d62828" transform="rotate(90 -2.5 0)">KI</text><circle cx="19" cy="-7" r="2.5" fill="#fffbe0"/><circle cx="19" cy="7" r="2.5" fill="#fffbe0"/><rect x="-22" y="-9" width="2" height="5" fill="#d62828"/><rect x="-22" y="4" width="2" height="5" fill="#d62828"/></g>`;
+
+/* ================= content ================= */
+const STATIONS=[
+{id:1,title:'Was ist KI?',sign:['info','i'],
+ fact:['88 % der Unternehmen weltweit setzen KI inzwischen in mindestens einem Bereich ein.','The State of AI, Global Survey 2025'],
+ terms:[['Künstliche Intelligenz (KI)','Übertragung von menschlichem Lernen und Denken auf Computer. KI-Systeme erkennen Muster in Daten, statt für jeden Zweck einzeln programmiert zu werden.'],['Schwache KI','Spezialisierte KI für eine Aufgabe, zum Beispiel Übersetzen oder Bilder erkennen. Alle heutigen Systeme gehören dazu.'],['Starke KI (AGI)','Eine hypothetische KI, die jede geistige Aufgabe so gut wie ein Mensch löst. Ob und wann es sie geben wird, ist umstritten.'],['ELIZA-Effekt','Die Neigung von Menschen, einem Programm Verständnis zuzuschreiben, nur weil es flüssig antwortet.'],['KI-Winter','Phasen, in denen Geld und Interesse für KI einbrachen, weil große Versprechen unerfüllt blieben.']],
+ steps:[
+ {t:'learn',say:'Hallo, ich bin KAI, dein Fahrlehrer! Erste Stunde: Was macht eine Maschine eigentlich „intelligent“?',h:'Mustererkenner statt Regelbuch',html:`<p>Ein klassisches Programm folgt Regeln, die ein Mensch vorher aufgeschrieben hat. <b>Künstliche Intelligenz</b> überträgt menschliches Lernen und Denken auf Computer: Statt für jeden Zweck programmiert zu werden, erkennt sie Muster in Daten und findet selbstständig Antworten.</p>
+ <div class="cmp"><div><b>Klassisches Programm</b><div class="flow"><span>Regeln</span><em>+</em><span>Daten</span><em>→</em><span class="hl">Ergebnis</span></div><p class="note">Ein Mensch schreibt jede Regel selbst.</p></div><div><b>Künstliche Intelligenz</b><div class="flow"><span>Daten</span><em>+</em><span>Ergebnisse</span><em>→</em><span class="hl">gelernte Regeln</span></div><p class="note">Die Maschine leitet die Regeln aus Beispielen ab.</p></div></div>
+ <p>Klassisches Beispiel ist die Wettervorhersage: „Es wird heute Nachmittag regnen.“ Das System hat aus Jahrzehnten von Wetterdaten gelernt, welche Anzeichen wie stark für Regen sprechen. Diese Stärke nennt man <b>Gewicht</b>. Probier es aus:</p>`,w:'weather'},
+ {t:'learn',say:'KI ist älter als du vielleicht denkst. Klick dich durch die Geschichte!',h:'Schwache KI, starke KI und 75 Jahre Geschichte',html:`<p>Alle KI, die es heute gibt, ist <b>schwache</b> oder spezialisierte KI: Sie ist in bestimmten Aufgaben stark, etwa Texte schreiben, Bilder erkennen oder Schach spielen. Eine <b>starke KI</b> (auch AGI), die jede geistige Aufgabe so gut wie ein Mensch löst, gibt es bisher nicht. Ob und wann es sie geben wird, ist unter Fachleuten umstritten.</p><p>Die Idee ist alt, der Durchbruch neu. Dazwischen lagen zwei „KI-Winter“, in denen die Begeisterung einbrach.</p>`,w:'timeline'},
+ {t:'sort',say:'Tippe eine Karte an und dann die passende Spur. Falsch abgebogen? Kein Problem, versuch es einfach nochmal.',q:'KI oder klassisches Programm?',
+  buckets:[{id:'ki',label:'KI',sub:'lernt aus Daten',sg:['gebot','KI']},{id:'pr',label:'Klassisches Programm',sub:'folgt festen Regeln',sg:['info','{ }']}],
+  items:[['Spamfilter im Postfach','ki','Er hat aus Millionen markierter Mails gelernt, wie Spam aussieht.'],['Taschenrechner','pr','2 + 2 folgt einer festen Rechenregel. Da wird nichts gelernt.'],['Handy entsperren per Gesicht','ki','Gesichtserkennung lernt aus vielen Bildern, welche Merkmale dich ausmachen.'],['Wecker, der um 6:30 Uhr klingelt','pr','Eine feste Uhrzeit, eine feste Regel.'],['Stauprognose im Navi','ki','Das Navi lernt aus Verkehrsdaten vieler Fahrten, wann es sich wo staut.'],['Excel-Formel =SUMME(A1:A9)','pr','Eine Formel rechnet stur nach Vorschrift.'],['Übersetzungs-App','ki','Moderne Übersetzer haben an Milliarden Sätzen gelernt, wie Sprachen zusammenhängen.'],['Streaming-Empfehlungen','ki','Die Vorschläge entstehen aus Mustern im Verhalten ähnlicher Nutzer.']]},
+ {t:'order',say:'Die vier wichtigsten KI-Begriffe stecken ineinander wie die Schalen einer Zwiebel.',q:'Tippe die Begriffe von außen nach innen an.',
+  items:[['Künstliche Intelligenz','Der Oberbegriff: Systeme, die menschliches Lernen und Denken nachahmen.'],['Machine Learning','Ein Teilgebiet der KI: Systeme lernen aus Daten, ohne für jede Aufgabe programmiert zu werden.'],['Generative KI','Machine Learning, das Neues erzeugt: Texte, Bilder, Musik, Code.'],['Large Language Models','Generative KI für Sprache, trainiert auf riesigen Textmengen. Sie steckt hinter ChatGPT, Claude oder Gemini.']]},
+ {t:'mc',say:'Noch eine Frage aus der KI-Geschichte, mit einer Lektion für heute.',q:'1966 baute Joseph Weizenbaum ELIZA, einen der ersten Chatbots. Viele Menschen fühlten sich von ELIZA verstanden. Hat ELIZA wirklich verstanden, was sie schrieben?',
+  opts:[['Ja, ELIZA verstand Sprache wie ein Mensch.',0,'ELIZA hatte kein Verständnis, nur ein paar Dutzend Regeln.'],['Nein, ELIZA erkannte Schlüsselwörter und setzte sie in Antwort-Schablonen ein.',1,'Genau. Aus „Ich streite mit meiner Mutter“ wurde „Erzähl mir mehr über deine Familie“. Dass Menschen trotzdem Verständnis spürten, heißt ELIZA-Effekt. Er gilt bis heute: Flüssige Sprache ist kein Beweis für Verstehen.'],['Ja, aber nur auf Englisch.',0,'Auch auf Englisch war es reiner Musterabgleich.']]}
+ ]},
+{id:2,title:'Wie Maschinen lernen',sign:['gebot','ML'],
+ fact:['Deep Learning heißt so, weil die Netze sehr viele („tiefe“) verborgene Schichten haben. Dafür braucht es riesige Datenmengen und spezielle Grafikchips (GPUs).',null],
+ terms:[['Machine Learning','Teilgebiet der KI: Systeme lernen aus Daten und verbessern sich mit der Zeit, ohne explizit programmiert zu werden.'],['Neuronales Netz','Vom Gehirn inspiriertes Modell aus verbundenen Knoten in Schichten: Eingabe, verborgene Schichten, Ausgabe.'],['Training','Der Lernprozess: Vorhersage machen, Fehler messen, Gewichte anpassen. Millionenfach wiederholt.'],['Trainings- und Testdaten','Ein Modell lernt mit Trainingsdaten und wird mit Testdaten geprüft, die es noch nie gesehen hat.'],['Overfitting','Das Modell lernt die Trainingsdaten auswendig, samt Zufallsrauschen, und versagt bei neuen Daten.'],['Deep Learning','Neuronale Netze mit sehr vielen verborgenen Schichten. Sie erkennen komplexe Muster, brauchen aber viele Daten und Rechenleistung.'],['Überwachtes Lernen','Lernen aus Beispielen mit bekannter richtiger Antwort (Label).'],['Unüberwachtes Lernen','Das System sucht selbst nach Mustern und Gruppen in Daten ohne Labels.'],['Verstärkendes Lernen','Ein Agent lernt durch Belohnung und Strafe für seine Aktionen.']],
+ steps:[
+ {t:'learn',say:'Wie erkennt eine Maschine eine handgeschriebene Ziffer? Mit einem neuronalen Netz. Zeichne selbst!',h:'Das neuronale Netz',html:`<p>Ein <b>neuronales Netz</b> ist vom Gehirn inspiriert: viele verbundene Knoten in Schichten. Die <b>Eingabeschicht</b> nimmt Rohdaten auf, zum Beispiel die Pixel eines Bildes. Die <b>verborgenen Schichten</b> rechnen Schritt für Schritt Muster heraus, etwa Striche, Bögen, Ecken. Die <b>Ausgabeschicht</b> liefert das Ergebnis, und zwar als Wahrscheinlichkeiten.</p>`,w:'digits'},
+ {t:'learn',say:'Jetzt das Wichtigste: Wie lernt ein Modell? Schau zu, wie es Schritt für Schritt besser wird.',h:'Vorhersagen, Fehler messen, nachjustieren',html:`<ol class="loop"><li><b>Vorhersage</b>Das Modell rät. Ein Kind sieht einen Hund und sagt „Katze“.</li><li><b>Fehler</b>Der Abstand zur richtigen Antwort wird gemessen: „Nein, das ist ein Hund.“</li><li><b>Anpassung</b>Die Gewichte werden ein kleines Stück so verändert, dass der Fehler sinkt.</li></ol><p>Diese Runde wiederholt sich tausend- bis millionenfach. Im Lern-Labor unten siehst du das live: Das Modell soll Äpfel von Birnen unterscheiden, nur anhand von Breite und Höhe.</p>`,w:'fruit'},
+ {t:'spam',say:'Jetzt bist du dran: Trainiere deinen eigenen Spamfilter! Markiere jede Mail, dann teste das Modell mit Mails, die es noch nie gesehen hat.'},
+ {t:'learn',say:'Mehr lernen ist nicht immer besser. Dreh am Regler!',h:'Die Overfitting-Falle',html:`<p>Ein gutes Modell lernt das <b>Muster</b> hinter den Daten, nicht die Daten selbst. Lernt es zu genau, merkt es sich auch das zufällige Rauschen. Dann trifft es jeden Trainingspunkt, versagt aber bei neuen Daten. Das heißt <b>Overfitting</b>. Darum testet man Modelle immer mit <b>Testdaten</b>, die beim Training nicht dabei waren.</p>`,w:'overfit',after:`<div class="cmp"><div><b>Schwächen heutiger Verfahren</b><p>Datenhunger, hoher Rechenaufwand, schwer erklärbar („Black Box“), Overfitting und übernommene Vorurteile aus den Daten.</p></div><div><b>Trends</b><p>Effizientere Modelle, erklärbare KI, Transfer Learning (vorhandene Modelle für neue Aufgaben nachtrainieren) und Federated Learning (lernen, ohne Daten zentral zu sammeln).</p></div></div>`},
+ {t:'sort',say:'Es gibt drei große Arten, wie Maschinen lernen. Ordne die Beispiele zu.',q:'Welche Lernart steckt dahinter?',
+  buckets:[{id:'s',label:'Überwacht',sub:'lernt aus Beispielen mit richtiger Antwort'},{id:'u',label:'Unüberwacht',sub:'sucht selbst Muster, ohne Antworten'},{id:'r',label:'Verstärkend',sub:'lernt durch Belohnung und Strafe'}],
+  items:[['Ein Filter lernt aus Mails, die als Spam markiert sind','s','Jede Trainings-Mail hat ein Label. Die richtige Antwort ist bekannt.'],['Ein Programm teilt Kunden nach Kaufverhalten in Gruppen ein, ohne Vorgaben','u','Niemand gibt die Gruppen vor. Das System findet sie selbst.'],['Eine Software lernt Go, indem sie gegen sich selbst spielt und für Siege Punkte bekommt','r','Lernen durch Belohnung. So wurde AlphaGo so stark.'],['Eine App lernt Handschrift aus tausenden beschrifteten Ziffern-Bildern','s','Jedes Bild ist mit der richtigen Ziffer beschriftet.'],['Ein Roboterarm probiert Griffe aus und wird belohnt, wenn nichts herunterfällt','r','Versuch, Rückmeldung, besser machen: verstärkendes Lernen.'],['Ein System findet in Maschinendaten auffällige Muster, die niemand markiert hat','u','Ohne Labels: Das System entdeckt Ausreißer selbst.']]}
+ ]},
+{id:3,title:'Wie Sprachmodelle schreiben',sign:['info','abc'],
+ fact:['Aktuelle Modelle erledigen nicht nur einzelne Prompts, sondern ganze Arbeitsabläufe in vielen Schritten. 62 % der Organisationen experimentieren bereits mit solchen KI-Agenten.','The State of AI, Global Survey 2025'],
+ terms:[['Large Language Model (LLM)','Großes Sprachmodell, trainiert auf riesigen Textmengen, das Text Wort für Wort vorhersagt.'],['GPT','Generative Pretrained Transformer: erzeugt Text, ist vortrainiert, nutzt die Transformer-Architektur.'],['Token','Die Einheit, in der ein Sprachmodell Text liest und schreibt: ganze Wörter, Wortteile oder Satzzeichen.'],['Embedding','Ein Zahlenvektor, der die Bedeutung eines Tokens beschreibt. Ähnliche Bedeutungen liegen nah beieinander.'],['Attention','Mechanismus im Transformer, der für jedes Wort gewichtet, welche anderen Wörter im Text wichtig sind.'],['Pre-Training','Erste Trainingsphase: Das Modell lernt an riesigen Textmengen, das nächste Token vorherzusagen.'],['Fine-Tuning','Nachtraining mit ausgewählten Beispielen, damit das Modell zum hilfreichen Assistenten wird.'],['Kontextfenster','Das „Arbeitsgedächtnis“ eines Modells: wie viel Text es auf einmal berücksichtigen kann.'],['Temperatur','Einstellung, wie zufällig ein Modell unter den möglichen nächsten Wörtern wählt.']],
+ steps:[
+ {t:'learn',say:'Jetzt schauen wir unter die Motorhaube von ChatGPT und Co. Erste Station: Wie liest ein Modell Text?',h:'Ein Sprachmodell liest in Tokens',html:`<p><b>GPT</b> steht für <b>Generative Pretrained Transformer</b>: Es <b>erzeugt</b> neuen Text, wurde <b>vorab trainiert</b> mit riesigen Textmengen, und der <b>Transformer</b> ist die Bauweise, die erkennt, welche Wörter zusammengehören.</p><p>Bevor das Modell etwas versteht, zerlegt es Text in <b>Tokens</b>: ganze Wörter, Wortteile oder Satzzeichen. Jedes Token wird zu einer Zahl. Mit Tokens wird auch abgerechnet und das Gedächtnis gemessen.</p>`,w:'tokens'},
+ {t:'learn',say:'Wie kann eine Maschine mit Bedeutung rechnen? Mit einer Landkarte der Wörter!',h:'Der Bedeutungsraum',html:`<p>Jedes Token bekommt einen langen Zahlenvektor, ein <b>Embedding</b>. Man kann es sich als Position auf einer riesigen Landkarte vorstellen: Wörter mit ähnlicher Bedeutung liegen nah beieinander. Echte Modelle nutzen Tausende Dimensionen, hier siehst du eine vereinfachte 2D-Karte.</p>`,w:'embed'},
+ {t:'learn',say:'Das „T“ in GPT: Der Transformer schaut, welche Wörter zusammengehören.',h:'Attention: Auf den Zusammenhang kommt es an',html:`<p>Das Wort „Bank“ kann eine Sitzbank oder ein Geldinstitut sein. Der <b>Attention-Mechanismus</b> des Transformers gewichtet für jedes Wort, welche anderen Wörter im Satz wichtig für seine Bedeutung sind. So entsteht Verständnis für Zusammenhang, und zwar über lange Texte hinweg.</p>`,w:'attention'},
+ {t:'next',say:'Spiel Sprachmodell! Welches Wort hält das Modell für am wahrscheinlichsten?'},
+ {t:'learn',say:'Wie wird aus einem Wortvorhersager ein hilfreicher Assistent? In drei Trainingsphasen.',h:'Vom Textvorhersager zum Assistenten',html:`<p>Ein Sprachmodell entsteht in mehreren Phasen. Klick dich durch, und schau dir danach an, warum ein Chat irgendwann „vergisst“.</p>`,w:'pipeline'},
+ {t:'mc',say:'Kontrollfrage.',q:'Ein Sprachmodell ohne Internet-Anbindung wurde vor einem Jahr fertig trainiert. Was weiß es über die Nachrichten von heute?',
+  opts:[['Alles, es lernt ständig weiter.',0,'Nach dem Training lernt das Modell nicht von allein weiter.'],['Nichts, es kennt nur das Wissen aus seinen Trainingsdaten.',1,'Genau. Fragst du trotzdem, rät es womöglich eine plausibel klingende Antwort. Für Aktuelles braucht es eine Suche oder Dokumente, die du mitgibst.'],['Es kann die Nachrichten aus vergangenen Mustern zuverlässig vorhersagen.',0,'Muster sind keine Fakten. Das wäre geraten.']]}
+ ]},
+{id:4,title:'Halluzinationen',sign:['warn','!'],
+ fact:['Halluzinationen werden mit besseren Modellen seltener, verschwinden aber nicht. Die Prüfpflicht bleibt immer bei dir.',null],
+ terms:[['Halluzination','Eine überzeugend formulierte, aber erfundene Aussage eines KI-Modells, etwa falsche Zahlen, Zitate oder Quellen.'],['RAG','Retrieval Augmented Generation: Die KI sucht passende Dokumente heraus und antwortet auf deren Grundlage, statt nur aus dem Gedächtnis.'],['Quellenprüfung','Fakten, Zahlen und Zitate aus KI-Antworten an unabhängigen Originalquellen kontrollieren.']],
+ steps:[
+ {t:'learn',say:'Achtung, Gefahrenstelle! Hier passieren die meisten KI-Unfälle.',h:'Wenn die KI mit voller Überzeugung erfindet',html:`<p>Weil ein Sprachmodell das <i>wahrscheinlichste</i> nächste Wort wählt und nicht das <i>wahre</i>, kann es Dinge erfinden: Zahlen, Zitate, Quellen, Urteile. Das nennt man <b>Halluzination</b>. Fehlt Kontext, füllt das Modell die Lücken mit Plausiblem auf. Und es kann nicht nachvollziehbar erklären, wie eine Antwort zustande kam.</p>
+ <div class="cmp"><div><b>Fall aus der Praxis</b><p>Deloitte lieferte der australischen Regierung einen Bericht mit KI-generierten Fehlern: erfundene Quellenangaben und falsche Fakten. Der Fehler wurde öffentlich, ein Teil des Honorars musste zurückgezahlt werden. Ein enormer Reputationsschaden.</p></div><div><b>Typische Warnsignale</b><p>Übergenaue Zahlen („exakt 47,3 %“), Seitenzahlen, Aktenzeichen, wörtliche Zitate, Studien mit Autorennamen und Behörden, die etwas „offiziell empfehlen“.</p></div></div>
+ <p><b>Die Regel:</b> KI-Output nie blind übernehmen. Du bist verantwortlich für das, was du weitergibst.</p>`},
+ {t:'learn',say:'Das beste Gegenmittel: Gib der KI die Fakten mit! Vergleiche selbst.',h:'Gegenmittel: Kontext und Quellen mitgeben',html:`<p>Ohne Unterlagen antwortet das Modell aus seinem allgemeinen „Gedächtnis“, und das kennt deine Firma nicht. Hängst du das passende Dokument an, kann es darauf antworten und die Stelle zeigen. Firmen-Tools machen das oft automatisch: Sie durchsuchen eure Dokumente und geben die Treffer an das Modell weiter. Das nennt man <b>RAG</b> (Retrieval Augmented Generation).</p>`,w:'rag'},
+ {t:'hallu',say:'Detektiv-Einsatz! In dieser KI-Antwort stecken drei erfundene Aussagen. Tippe alle Sätze an, die dir verdächtig vorkommen.'},
+ {t:'mc',say:'Was tust du im Ernstfall?',q:'Eine Kollegin will einen KI-generierten Bericht mit fünf Quellenangaben direkt an einen Kunden schicken. Was rätst du ihr?',
+  opts:[['Abschicken, die Quellen sehen doch seriös aus.',0,'Genau so ist der Fall in Australien passiert. Seriös aussehen ist kein Beweis.'],['Die KI fragen, ob die Quellen wirklich stimmen.',0,'Die KI kann ihre eigene Erfindung bestätigen. Prüfe außerhalb der KI, an der Originalquelle.'],['Jede Quelle und jede wichtige Zahl vorher an der Originalquelle prüfen.',1,'Richtig. Zahlen, Zitate, Namen und Quellen gehören immer geprüft, bevor etwas das Haus verlässt.']]}
+ ]},
+{id:5,title:'Datenschutz',sign:['stop','STOP'],
+ fact:['38 % der Beschäftigten geben zu, sensible Arbeitsinformationen ohne Erlaubnis mit KI-Tools geteilt zu haben.','Infosecurity Magazine, September 2024'],
+ terms:[['Personenbezogene Daten','Alle Angaben, die sich einer Person zuordnen lassen: Name, Adresse, Telefonnummer, Kundennummer, E-Mail und vieles mehr. Sie schützt die DSGVO.'],['Anonymisieren','Persönliche Angaben so entfernen oder ersetzen, dass niemand mehr auf die Person schließen kann.'],['Schatten-KI','KI-Tools, die Beschäftigte ohne offizielle Freigabe am Arbeitsplatz nutzen.'],['KI-Richtlinie','Regeln eines Unternehmens, welche KI-Tools wofür und mit welchen Daten genutzt werden dürfen.']],
+ steps:[
+ {t:'learn',say:'Stopp-Schild! Bevor du etwas in eine KI tippst, kurz anhalten und nachdenken.',h:'Was du eintippst, verlässt dein Gerät',html:`<p>2023 gaben Beschäftigte eines großen Elektronikkonzerns internen Quellcode, Inhalte aus Besprechungen und vertrauliche Infos zu Chips in einen öffentlichen Chatbot ein. Die Daten lagen damit beim Anbieter, außerhalb der Kontrolle des Unternehmens. Schau dir an, welchen Weg deine Eingabe nimmt:</p>`,w:'flow',after:`<p style="margin-top:14px"><b>Die Regel:</b> Keine sensiblen Daten in öffentliche KI-Tools. Im Zweifel: anonymisieren oder das freigegebene Firmen-Tool nutzen. Was genau erlaubt ist, regelt die KI-Richtlinie deines Unternehmens.</p>`},
+ {t:'redact',say:'Bevor diese Beschwerde in einen öffentlichen Chatbot darf: Schwärze alle persönlichen Angaben!'},
+ {t:'sort',say:'Du bist jetzt Datenschutz-Kontrolle. Wohin gehört welche Eingabe?',q:'Wo darf diese Eingabe hin?',
+  buckets:[{id:'o',label:'Öffentliches Tool okay',sub:'nichts Vertrauliches dabei',sg:['gebot','✓']},{id:'f',label:'Nur ins Firmen-Tool',sub:'vertraulich oder personenbezogen',sg:['info','F']},{id:'n',label:'Nie in eine KI',sub:'gehört in keinen Chat',sg:['verbot','']}],
+  items:[['Ideen für ein Motto zum Sommerfest','o','Allgemein, keine Firmengeheimnisse: unbedenklich.'],['Erklärung, wie SVERWEIS in Excel funktioniert','o','Eine allgemeine Wissensfrage ohne Firmendaten.'],['Interner Quellcode eurer Software','f','Genau das ist beim Elektronikkonzern passiert. Code ist Firmengeheimnis.'],['Protokoll einer vertraulichen Vorstandssitzung','f','Vertrauliche Inhalte nur ins freigegebene Tool, wenn die Richtlinie es erlaubt.'],['Kundenliste mit Namen und Telefonnummern','f','Personenbezogene Daten: nur im freigegebenen Tool und nur so viel wie nötig.'],['Dein Passwort oder Zugangsdaten zum Server','n','Passwörter und Zugangsdaten gehören in keinen KI-Chat, auch nicht ins Firmen-Tool.'],['Eine bereits veröffentlichte Pressemitteilung umformulieren','o','Sie ist ohnehin öffentlich. Kein Risiko.']]},
+ {t:'mc',say:'Ein Begriff, den du kennen solltest.',q:'Was versteht man unter „Schatten-KI“?',
+  opts:[['KI-Tools, die Beschäftigte ohne offizielle Freigabe am Arbeitsplatz nutzen.',1,'Richtig. Gut gemeint, aber riskant: Niemand weiß, wo die Daten landen. Die Lösung ist ein freigegebenes Tool plus klare Regeln.'],['KI, die im Dunkeln Bilder besser erkennt.',0,'Es geht nicht um Licht, sondern um fehlende Freigabe.'],['Eine KI, die heimlich Mitarbeitende überwacht.',0,'Schatten-KI meint Tools, die Mitarbeitende selbst ohne Freigabe nutzen.']]}
+ ]},
+{id:6,title:'Bias & Fairness',sign:['warn','≠'],
+ fact:['Der EU AI Act stuft KI für Bewerbungsverfahren und Kreditvergabe als Hochrisiko ein, genau wegen der Gefahr von Diskriminierung.','EU-KI-Verordnung'],
+ terms:[['Bias','Systematische Verzerrung oder Voreingenommenheit eines KI-Systems, meist übernommen aus den Trainingsdaten.'],['Black Box','Ein System, dessen Entscheidungswege von außen kaum nachvollziehbar sind. Große neuronale Netze gelten als Black Box.'],['Erklärbare KI','Methoden, die nachvollziehbar machen, warum eine KI zu einem Ergebnis kommt.']],
+ steps:[
+ {t:'learn',say:'KI ist nicht neutral. Sie ist so fair wie die Daten, aus denen sie gelernt hat.',h:'Woher die Voreingenommenheit kommt',html:`<p>KI lernt aus Daten der Vergangenheit, und die spiegeln oft gesellschaftliche Vorurteile wider. Man spricht von <b>Bias</b> (Voreingenommenheit). Drei Ursachen:</p>
+ <ol class="loop"><li><b>Datenqualität</b>Sind Gruppen in den Trainingsdaten unterrepräsentiert, liefert das Modell für sie schlechtere Ergebnisse.</li><li><b>Algorithmus</b>Die Art, wie Daten verarbeitet werden, kann bestehende Ungleichheiten verstärken.</li><li><b>Menschen</b>Auswahl und Beschriftung der Daten tragen unbewusste Vorurteile ins Modell.</li></ol>
+ <p>Die Folgen reichen von Diskriminierung bei Einstellungen und Krediten bis zu Vertrauensverlust. Dazu kommt: Wie ein großes Modell entscheidet, ist kaum nachvollziehbar. Fachleute nennen das <b>Black Box</b>. Und was „gerecht“ ist, ist oft umstritten und kulturell verschieden.</p>`},
+ {t:'learn',say:'Spiel selbst Personalabteilung: Wie wirken alte Daten auf eine neue KI?',h:'Der Bias-Simulator',html:`<p>Eine Firma trainiert eine Bewerbungs-KI mit ihren Einstellungsentscheidungen der letzten zehn Jahre. Jetzt bewertet die KI zehn neue Bewerbungen, die <b>alle gleich gut qualifiziert</b> sind. Verändere, wie die alten Daten aussahen.</p>`,w:'biassim'},
+ {t:'mc',say:'Schau dir die Bilder genau an.',fig:'people',q:'Ein Bildgenerator bekommt den Prompt „Erstelle ein Foto einer erfolgreichen Person, die einen Vortrag hält“. Das sind sechs typische Ergebnisse. Was ist das Problem?',
+  opts:[['Die KI hat den Prompt nicht verstanden.',0,'Sie hat ihn verstanden, nur mit dem Bild von Erfolg, das in ihren Daten am häufigsten vorkommt.'],['Fast alle zeigen denselben Typ Mensch. Die KI wiederholt ein Klischee aus ihren Trainingsdaten.',1,'Richtig. „Erfolgreich“ wird zu Anzug, Krawatte, ein Typ Mensch. Abhilfe: im Prompt Vielfalt ausdrücklich verlangen und Ergebnisse kritisch prüfen.'],['Die Bilder sind zu ähnlich beleuchtet.',0,'Die Beleuchtung ist nicht das Problem, sondern wer abgebildet wird.']]},
+ {t:'mc',say:'Und was kannst du selbst tun?',q:'Welche Haltung hilft am meisten gegen Bias im Alltag?',
+  opts:[['KI-Ergebnisse als neutral übernehmen, weil Maschinen keine Meinung haben.',0,'Genau das ist die Falle. Maschinen haben keine Meinung, ihre Daten aber schon.'],['Ergebnisse kritisch hinterfragen, Kontext mitgeben, Quellen prüfen und problematische Antworten dem Betreiber melden.',1,'Richtig. So nutzt du KI als Ergänzung zu deinem Urteil, nicht als Ersatz.'],['KI grundsätzlich nicht für Themen nutzen, die Menschen betreffen.',0,'Zu pauschal. Wichtig ist, dass am Ende ein Mensch kritisch prüft und entscheidet.']]}
+ ]},
+{id:7,title:'EU AI Act & Recht',sign:['verbot','§'],
+ fact:['Seit Februar 2025 verlangt der AI Act, dass Beschäftigte, die mit KI arbeiten, ausreichende KI-Kompetenz haben. Genau dafür ist dieses Training da.','EU-KI-Verordnung, Artikel 4'],
+ terms:[['EU AI Act','Die KI-Verordnung der EU, das weltweit erste umfassende KI-Gesetz. Seit August 2024 in Kraft, mit gestaffelten Fristen.'],['Risikostufen','Der AI Act teilt KI in vier Stufen: unannehmbar (verboten), hoch (strenge Auflagen), begrenzt (Transparenz) und minimal.'],['KI-Kompetenz','Pflicht aus dem AI Act: Wer KI im Unternehmen einsetzt, muss für ausreichendes KI-Wissen der Beschäftigten sorgen.'],['Deepfake','Mit KI erzeugte oder veränderte Bilder, Videos oder Stimmen, die echt wirken. Sie müssen gekennzeichnet werden.'],['Urheberrecht','Schützt Werke wie Texte, Bilder und Musik. Auch bei KI-Ergebnissen gilt: Geschützte Figuren, Marken und Werke bleiben geschützt.']],
+ steps:[
+ {t:'learn',say:'Jede Straße hat Verkehrsregeln. Für KI in Europa ist das der EU AI Act. Klick dich durch die Pyramide!',h:'Je höher das Risiko, desto strenger die Regeln',html:`<p>Der <b>EU AI Act</b> ist das weltweit erste umfassende KI-Gesetz und seit August 2024 in Kraft. Er soll Grundrechte schützen, Innovation fördern und einheitliche Regeln in der EU schaffen. Er gilt für Anbieter, Betreiber, Importeure und Händler von KI-Systemen, also auch für Unternehmen, die KI nur einsetzen.</p>`,w:'pyramid'},
+ {t:'sort',say:'Ordne die Systeme ihrer Risikostufe zu. Tipp: Je mehr eine KI über Menschen entscheidet, desto höher die Stufe.',q:'Welche Risikostufe?',
+  buckets:[{id:'x',label:'Verboten',sub:'unannehmbares Risiko',sg:['verbot','']},{id:'h',label:'Hohes Risiko',sub:'strenge Auflagen',sg:['warn','!']},{id:'b',label:'Begrenztes Risiko',sub:'Transparenz',sg:['info','i']},{id:'m',label:'Minimales Risiko',sub:'keine Pflichten',sg:['gebot','✓']}],
+  items:[['Social Scoring: Behörden bewerten Bürger nach ihrem Verhalten','x','Menschen nach Verhalten zu benoten ist in der EU verboten.'],['Manipulation, die gezielt Schwächen bestimmter Gruppen ausnutzt','x','Unterschwellige Beeinflussung, die Verletzlichkeit ausnutzt, ist verboten.'],['KI sortiert Bewerbungen vor','h','Entscheidungen über Jobs betreffen Menschen direkt: hohes Risiko.'],['KI prüft die Kreditwürdigkeit','h','Kreditscoring entscheidet über Lebenschancen: hohes Risiko.'],['Chatbot im Kundenservice','b','Erlaubt, aber Kundinnen und Kunden müssen erfahren, dass sie mit einer KI sprechen.'],['KI-generiertes Deepfake-Video','b','Muss als KI-erzeugt gekennzeichnet werden.'],['Schachcomputer','m','Spielt nur Schach. Keine Gefahr für Grundrechte.'],['Produktempfehlungen im Onlineshop','m','Minimales Risiko, keine besonderen Pflichten.']]},
+ {t:'mc',say:'Eine Praxisfrage.',q:'Dein Unternehmen setzt auf der Website einen KI-Chatbot ein. Was verlangt der AI Act vor allem?',
+  opts:[['Gar nichts, Chatbots sind nicht geregelt.',0,'Chatbots fallen unter die Transparenzpflichten.'],['Nutzerinnen und Nutzer müssen erkennen können, dass sie mit einer KI sprechen.',1,'Richtig. Begrenztes Risiko heißt Transparenz: Niemand soll glauben, mit einem Menschen zu schreiben.'],['Chatbots sind in der EU verboten.',0,'Sie sind erlaubt, nur eben mit Kennzeichnung.']]},
+ {t:'mc',say:'Neben dem AI Act gibt es noch andere Regeln, etwa das Urheberrecht.',q:'Du lässt eine KI für eine Werbekampagne ein Bild im Stil einer bekannten Comicfigur erzeugen. Darfst du es einfach verwenden?',
+  opts:[['Ja, KI-Bilder sind immer frei nutzbar.',0,'Nein. Dass eine KI das Bild gemacht hat, hebt fremde Rechte nicht auf.'],['Nein. Erst Nutzungsrechte und die Bedingungen des Tools prüfen, denn geschützte Figuren, Marken und Werke bleiben geschützt.',1,'Richtig. Gerade für Werbung und Veröffentlichungen: Bedingungen des Anbieters lesen, keine geschützten Figuren oder Marken nachahmen und im Zweifel die Rechtsabteilung fragen.'],['Ja, wenn ich das Bild ein bisschen verändere.',0,'Kleine Änderungen machen eine geschützte Figur nicht frei.']]}
+ ]},
+{id:8,title:'KI im Arbeitsalltag',sign:['prio','AI'],
+ fact:['Die beste Startfrage für KI im Job: Welche Aufgabe mache ich jede Woche, dauert länger als 15 Minuten und besteht vor allem aus Text?',null],
+ terms:[['KI-Assistent','Eine Version eines Sprachmodells mit fester Arbeitsanweisung (Systemprompt) und eigenem Wissen, die bei einer bestimmten Aufgabe hilft.'],['Systemprompt','Die dauerhafte Arbeitsanweisung eines KI-Assistenten: Rolle, Ablauf, Format und Regeln.'],['Wissensbasis','Dokumente, die ein Assistent für seine Aufgabe nutzt, etwa Richtlinien, Beispiele oder Produktinfos.'],['KI-Agent','Eine KI, die ein Ziel in mehreren Schritten selbstständig verfolgt, plant und dabei Werkzeuge nutzt.'],['Human in the Loop','Ein Mensch prüft und entscheidet an den wichtigen Stellen eines KI-gestützten Ablaufs.'],['Multimodalität','Die Fähigkeit von KI, nicht nur Text, sondern auch Bilder, Audio oder Video zu verstehen und zu erzeugen.']],
+ steps:[
+ {t:'learn',say:'Genug Theorie über Risiken. Wo hilft KI im Job wirklich?',h:'Vier Chancen von KI',html:`<p>Große Sprachmodelle können Texte erstellen, Texte erkennen und auswerten, übersetzen und programmieren. Moderne Modelle sind <b>multimodal</b>: Sie verstehen auch Bilder, Tabellen, Sprache und Dokumente. Klick die vier Chancen an:</p>`,w:'chancen'},
+ {t:'learn',say:'Profis tippen nicht jedes Mal denselben Prompt. Sie bauen sich Assistenten.',h:'Dein eigener KI-Assistent',html:`<p>Ein <b>KI-Assistent</b> ist ein Sprachmodell mit fester Arbeitsanweisung, dem <b>Systemprompt</b>, und eigenem <b>Wissen</b>. Einmal eingerichtet, liefert er konsistente Ergebnisse, zugeschnitten auf deine Aufgabe. Der Weg dahin: Anwendungsfall finden, Systemprompt schreiben, Wissensbasis anlegen, testen und verbessern.</p>`,w:'assistant'},
+ {t:'learn',say:'Der nächste Schritt: KI, die selbstständig mehrere Schritte erledigt.',h:'KI-Agenten: vom Antworten zum Erledigen',html:`<p>Früher hieß es: Prompt rein, Ergebnis raus, eine Aufgabe. Ein <b>KI-Agent</b> bekommt dagegen ein <b>Ziel</b>, plant die Schritte selbst, nutzt Werkzeuge wie Kalender, Suche oder Dokumente, prüft Zwischenergebnisse und macht weiter. Wichtig bleibt der <b>Mensch in der Schleife</b> (Human in the Loop): Er gibt frei, bevor etwas verschickt, gebucht oder gelöscht wird.</p>`,w:'agent'},
+ {t:'sort',say:'Nicht jede Aufgabe passt zur KI. Sortiere!',q:'Eignet sich die Aufgabe für einen KI-Assistenten?',
+  buckets:[{id:'g',label:'Gut geeignet',sub:'wiederkehrend, textlastig, mit Kontrolle',sg:['gebot','✓']},{id:'n',label:'Eher nicht',sub:'Mensch oder klassische Software besser',sg:['verbot','']}],
+  items:[['Jede Woche einen Statusbericht aus Stichpunkten formulieren','g','Wiederkehrend, textlastig, dauert mehr als 15 Minuten: ideal.'],['Meetings aus eigenen Notizen vorbereiten','g','Struktur und Fragen vorschlagen, das kann KI gut. Du prüfst.'],['Die Kündigung eines Mitarbeiters endgültig entscheiden','n','Entscheidungen über Menschen trifft ein Mensch. KI darf höchstens beim Formulieren helfen.'],['Die Lohnsteuer exakt berechnen','n','Exakte Berechnungen nach festen Regeln: Das kann klassische Software zuverlässiger.'],['Einen Newsletter-Entwurf aus Stichpunkten erstellen','g','Textarbeit mit klarer Vorlage: klassischer Assistenten-Fall.'],['Einmal kurz die Uhrzeit nachsehen','n','Zu klein. Hier lohnt sich kein Assistent.']]},
+ {t:'mc',say:'Letzte Frage dieser Fahrstunde.',q:'Ein KI-Agent soll Antworten auf Kundenanfragen vorbereiten. Wie richtest du den Ablauf am sichersten ein?',
+  opts:[['Der Agent schreibt und verschickt alles selbstständig, das spart am meisten Zeit.',0,'Riskant: Halluzinationen oder falscher Ton gehen dann ungeprüft an Kunden.'],['Der Agent bereitet Entwürfe vor, ein Mensch prüft und gibt frei.',1,'Richtig: Human in the Loop. Die KI spart Zeit beim Entwurf, die Verantwortung bleibt beim Menschen.'],['Lieber gar keine KI nutzen.',0,'Zu vorsichtig. Mit Freigabeschritt ist der Einsatz sinnvoll und sicher.']]}
+ ]},
+{id:9,title:'Prompt-Werkstatt',sign:['gebot','>_'],
+ fact:['Profi-Trick: Lass dir beim Prompten helfen. „Stelle mir Fragen, bis du genug weißt, um den bestmöglichen Prompt für meine Aufgabe zu schreiben.“',null],
+ terms:[['Prompt','Die Eingabe, mit der du einem Sprachmodell sagst, was es tun soll.'],['Prompt Engineering','Die Kunst, Prompts so zu formulieren, dass die KI möglichst gute Ergebnisse liefert.'],['Prompt-Muster','Wiederverwendbare Lösungen für wiederkehrende Aufgaben, etwa Persona, Zielgruppe, Vorlage, Rezept oder umgedrehte Rollen.'],['Garbage in, garbage out','Schlechte Eingabe, schlechtes Ergebnis. Gilt für Trainingsdaten genauso wie für Prompts.']],
+ steps:[
+ {t:'learn',say:'Letzte Fahrstunde vor der Prüfung: Wie sage ich der KI, was ich will?',h:'Auf den Prompt kommt es an',html:`<p>Ein <b>Prompt</b> ist deine Eingabe an das Sprachmodell. Je genauer und passender sie ist, desto besser das Ergebnis: <i>Garbage in, garbage out.</i> Prompt Engineering ist inzwischen eine eigene wissenschaftliche Disziplin.</p>
+ <div class="cmp"><div><b>So bitte nicht</b><p>„Vergleiche diese Angebote.“</p><p class="note">Die KI weiß weder, wofür, noch für wen, noch in welcher Form.</p></div><div><b>Die Basis-Checkliste</b><p><b>Rolle:</b> Als wer soll die KI handeln?<br><b>Zielgruppe:</b> An wen richtet sich das Ergebnis?<br><b>Format:</b> Wie soll es aussehen?<br><b>Tonalität:</b> Wie soll es klingen?<br>Dazu immer: <b>Kontext</b>, also alle Fakten, die die KI braucht.</p></div></div>
+ <p>Und: Prompten ist ein Gespräch. Die erste Antwort ist ein Entwurf. Präzisiere, frag nach, lass verbessern.</p>`},
+ {t:'learn',say:'Profis nutzen wiederkehrende Muster. Schau dir die fünf wichtigsten an.',h:'Fünf Prompt-Muster für jeden Tag',html:`<p>Prompt-Muster sind wiederverwendbare Lösungen für wiederkehrende Aufgaben. Die besten Ergebnisse entstehen, wenn du sie <b>kombinierst</b>.</p>`,w:'patterns'},
+ {t:'prompt',say:'Bau einen Prompt! Tippe Bausteine an und beobachte, wie sich die Antwort der KI verändert.'},
+ {t:'sort',say:'Erkennst du die Muster wieder?',q:'Welches Prompt-Muster steckt dahinter?',
+  buckets:[{id:'p',label:'Persona',sub:'Als wer soll die KI handeln?'},{id:'a',label:'Zielgruppe',sub:'Für wen wird erklärt?'},{id:'t',label:'Vorlage',sub:'feste Struktur mit Platzhaltern'},{id:'r',label:'Rezept',sub:'in Schritte zerlegen'},{id:'f',label:'Umgedrehte Rollen',sub:'die KI fragt dich'}],
+  items:[['„Du bist erfahrene Datenschutzbeauftragte. Prüfe diesen Vertrag.“','p','Persona-Muster: Die Rolle bringt Fachwissen und Perspektive in die Antwort.'],['„Erkläre KI-Betrugserkennung für Kundenberater ohne technisches Vorwissen.“','a','Zielgruppen-Muster: Sprache und Tiefe passen sich an die Leser an.'],['„Schreibe das Protokoll so: Datum, Teilnehmende, Ergebnisse, Aufgaben mit Verantwortlichen.“','t','Vorlagen-Muster: Die feste Struktur macht Ergebnisse einheitlich.'],['„Beschreibe 5 konkrete Schritte, um unsere Kampagne zu starten.“','r','Rezept-Muster: Eine große Aufgabe wird in Teilschritte zerlegt.'],['„Stelle mir 5 Fragen, die du beantwortet brauchst, bevor du den Plan schreibst.“','f','Umgedrehte Rollen: Die KI holt sich den fehlenden Kontext selbst.']]}
+ ]}
+];
+const NS=STATIONS.length;
+
+const EXAM=[
+['Was unterscheidet KI von einem klassischen Programm?',[['KI lernt Muster aus Daten, statt nur festen Regeln zu folgen.',1],['KI rechnet einfach schneller.',0],['KI macht nie Fehler.',0]],'KI erkennt Muster in Daten und wird nicht für jeden Zweck einzeln programmiert.'],
+['Welcher Begriff ist der engste, also die innerste Zwiebelschale?',[['Künstliche Intelligenz',0],['Machine Learning',0],['Large Language Models',1]],'KI ⊃ Machine Learning ⊃ Generative KI ⊃ Large Language Models.'],
+['Gibt es heute schon eine „starke KI“, die jede geistige Aufgabe wie ein Mensch löst?',[['Ja, seit ChatGPT.',0],['Nein, heutige Systeme sind spezialisierte, schwache KI.',1],['Ja, aber nur beim Militär.',0]],'Alle heutigen Systeme sind schwache KI. Ob und wann AGI kommt, ist umstritten.'],
+['Wie entsteht der Text eines Sprachmodells?',[['Es kopiert passende Sätze aus einer Datenbank.',0],['Token für Token, jeweils nach Wahrscheinlichkeit des nächsten Tokens.',1],['Es schlägt jede Antwort im Internet nach.',0]],'Ein Sprachmodell sagt immer das nächste Token vorher und hängt es an.'],
+['Was ist ein Token?',[['Ein Wort oder Wortteil, in das ein Sprachmodell Text zerlegt.',1],['Ein Passwort für den KI-Zugang.',0],['Eine Kryptowährung.',0]],'Modelle lesen und schreiben in Tokens: Wörter, Wortteile, Satzzeichen.'],
+['Wofür steht das „P“ in GPT?',[['Pretrained: vorab mit riesigen Textmengen trainiert.',1],['Programmed: Zeile für Zeile programmiert.',0],['Personal: auf dich persönlich zugeschnitten.',0]],'Generative Pretrained Transformer.'],
+['Was macht der Attention-Mechanismus eines Transformers?',[['Er gewichtet, welche Wörter im Text für die Bedeutung eines Wortes wichtig sind.',1],['Er schickt Warnmeldungen an den Nutzer.',0],['Er prüft die Rechtschreibung.',0]],'So erkennt das Modell etwa, ob „Bank“ eine Sitzbank oder ein Geldinstitut ist.'],
+['Was ist das Kontextfenster?',[['Das Arbeitsgedächtnis: wie viel Text das Modell auf einmal berücksichtigt.',1],['Das Browserfenster, in dem der Chat läuft.',0],['Eine Liste verbotener Themen.',0]],'Was nicht mehr ins Kontextfenster passt, „vergisst“ das Modell im Chat.'],
+['Was ist eine Halluzination bei KI?',[['Eine überzeugend formulierte, aber erfundene Aussage.',1],['Ein Bildfehler im Chatfenster.',0],['Wenn die KI eine Antwort verweigert.',0]],'Die KI erfindet plausibel Klingendes, zum Beispiel Quellen oder Zahlen.'],
+['Wie erkennst du Halluzinationen am zuverlässigsten?',[['Am besonders selbstbewussten Ton.',0],['Indem du die KI fragst, ob sie sich sicher ist.',0],['Durch Prüfen an unabhängigen Originalquellen.',1]],'Halluzinationen klingen genauso sicher wie Fakten. Nur der Abgleich mit Originalquellen hilft.'],
+['Was senkt das Risiko von Halluzinationen am stärksten?',[['Der KI die relevanten Dokumente und Fakten mitgeben.',1],['Den Prompt in Großbuchstaben schreiben.',0],['Mehrmals „Bitte keine Fehler!“ schreiben.',0]],'Mit Kontext (RAG) antwortet die KI auf Grundlage echter Quellen.'],
+['Was gehört nicht in ein öffentliches KI-Tool?',[['Interner Quellcode deiner Firma.',1],['Ideen für ein Teamevent.',0],['Die Frage, wie eine Excel-Formel funktioniert.',0]],'Firmengeheimnisse und personenbezogene Daten gehören nicht in öffentliche Tools.'],
+['Was bedeutet Anonymisieren?',[['Persönliche Angaben so entfernen, dass niemand mehr auf die Person schließen kann.',1],['Den Text in eine andere Sprache übersetzen.',0],['Den eigenen Namen unter den Prompt schreiben.',0]],'Name, Adresse, Telefon, Kundennummer und E-Mail werden entfernt oder ersetzt.'],
+['Was ist Schatten-KI?',[['KI-Tools, die ohne offizielle Freigabe im Job genutzt werden.',1],['KI, die nachts arbeitet.',0],['Eine Backup-KI für Notfälle.',0]],'Gut gemeint, aber riskant, weil niemand weiß, wo die Daten landen.'],
+['Warum kann eine KI diskriminieren?',[['Weil sie Muster aus Daten lernt, die Vorurteile der Vergangenheit enthalten.',1],['Weil KI immer absichtlich unfair programmiert wird.',0],['Kann sie nicht, Maschinen sind neutral.',0]],'Bias steckt meist unbemerkt in den Trainingsdaten.'],
+['Wie viele Risikostufen unterscheidet der EU AI Act?',[['Zwei',0],['Vier',1],['Sechs',0]],'Unannehmbar, hoch, begrenzt und minimal.'],
+['Social Scoring von Bürgern durch Behörden ist laut AI Act …',[['verboten.',1],['erlaubt mit Kennzeichnung.',0],['ohne besondere Pflichten erlaubt.',0]],'Es fällt in die Stufe „unannehmbares Risiko“.'],
+['Eine KI, die Bewerbungen vorsortiert, gilt als …',[['minimales Risiko.',0],['begrenztes Risiko.',0],['hohes Risiko.',1]],'Entscheidungen über Jobs betreffen Menschen direkt. Deshalb gelten strenge Auflagen.'],
+['Was muss ein Kundenservice-Chatbot laut AI Act vor allem leisten?',[['Er muss offenlegen, dass hier eine KI antwortet.',1],['Er muss rund um die Uhr erreichbar sein.',0],['Er darf nur auf Englisch antworten.',0]],'Begrenztes Risiko bedeutet Transparenzpflicht.'],
+['Ein KI-Bild zeigt eine bekannte Comicfigur. Darfst du es frei für Werbung nutzen?',[['Ja, KI-Bilder sind immer frei.',0],['Nein, geschützte Figuren und Marken bleiben geschützt.',1],['Ja, wenn man es leicht verändert.',0]],'Urheber- und Markenrechte gelten auch für KI-Ergebnisse.'],
+['Ein Modell lernt aus Beispielen, bei denen die richtige Antwort dabeisteht. Welche Lernart ist das?',[['Unüberwachtes Lernen',0],['Überwachtes Lernen',1],['Verstärkendes Lernen',0]],'Beschriftete Beispiele bedeuten überwachtes Lernen.'],
+['Ein Spamfilter wird mit falsch markierten Mails trainiert. Was passiert?',[['Er korrigiert die Fehler automatisch.',0],['Er lernt die falschen Muster: Garbage in, garbage out.',1],['Nichts, die Labels sind egal.',0]],'Ein Modell ist nur so gut wie seine Trainingsdaten.'],
+['Was bedeutet Overfitting?',[['Das Modell lernt Trainingsdaten auswendig und versagt bei neuen Daten.',1],['Das Modell ist zu groß für den Computer.',0],['Das Modell wurde zu kurz trainiert.',0]],'Darum testet man immer mit Daten, die das Modell noch nicht kennt.'],
+['Woraus besteht ein KI-Assistent im Kern?',[['Sprachmodell plus Systemprompt plus Wissensbasis.',1],['Nur aus einer langen Liste von Wenn-dann-Regeln.',0],['Aus einem menschlichen Mitarbeiter im Hintergrund.',0]],'Arbeitsanweisung und Wissen machen das Modell zum Spezialisten.'],
+['Was bedeutet „Human in the Loop“?',[['Ein Mensch prüft und gibt an wichtigen Stellen frei.',1],['Die KI imitiert einen Menschen.',0],['Ein Mensch tippt alle Antworten selbst.',0]],'Die KI bereitet vor, der Mensch entscheidet und verantwortet.'],
+['Was gehört nicht zur Basis-Prompt-Checkliste?',[['Rolle und Zielgruppe',0],['Format und Tonalität',0],['Möglichst viele Ausrufezeichen und „bitte, bitte“',1]],'Druck und Höflichkeitsfloskeln ersetzen keine klaren Angaben.'],
+['„Du bist erfahrener Steuerberater. Prüfe diese Abrechnung.“ Welches Muster ist das?',[['Persona',1],['Rezept',0],['Vorlage',0]],'Die KI bekommt eine Rolle, das ist das Persona-Muster.'],
+['„Stelle mir zuerst 5 Fragen, bevor du den Plan schreibst.“ Welches Muster ist das?',[['Zielgruppe',0],['Umgedrehte Rollen',1],['Vorlage',0]],'Die KI fragt dich nach dem nötigen Kontext.'],
+['Warum liefert dieselbe Frage manchmal unterschiedliche Antworten?',[['Weil das Modell Wörter nach Wahrscheinlichkeit auswählt.',1],['Weil das Modell kaputt ist.',0],['Weil jemand die Antworten heimlich ändert.',0]],'Das gewichtete Auswählen sorgt für Abwechslung, gesteuert über die Temperatur.'],
+['Wer ist verantwortlich für einen KI-Text, den du an Kunden verschickst?',[['Der KI-Anbieter.',0],['Niemand, es war ja die KI.',0],['Du selbst.',1]],'Wer weitergibt, verantwortet. Darum vorher prüfen.']
+];
+
+/* ================= coach ================= */
+function mood(m,t){const c=$('#coach');if(!c)return;c.querySelector('.kslot').innerHTML=kai(m);if(t)c.querySelector('.bub').textContent=t}
+const head=(t)=>`<div class="wh"><span>Interaktiv</span><b>${t}</b></div>`;
+
+/* ================= widgets ================= */
+const WG={};
+
+WG.weather=el=>{
+  const F=[['Dunkle Wolken',2.4],['Luftdruck fällt',1.6],['Hohe Luftfeuchte',1.1],['Wind aus Westen',.6]],on=[1,0,0,0],B=-3;
+  el.innerHTML=head('Die Wetter-KI')+`<div class="g2"><div class="sky"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="big"><b id="wp">0 %</b><small>Regenwahrscheinlichkeit</small></div></div><div>${F.map((f,i)=>`<button class="tog" data-i="${i}" aria-pressed="${!!on[i]}"><span class="sw"></span><span>${f[0]}</span><span class="wt">Gewicht +${de(f[1])}</span></button>`).join('')}<p class="note">Schalte die Anzeichen an und aus. Die Gewichte sind Beispielwerte. Ein echtes Modell lernt sie aus Jahrzehnten von Wetterdaten und nutzt Tausende Messwerte.</p></div></div>`;
+  const svg=el.querySelector('svg');
+  const cloud=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="8" rx="46" ry="16" fill="rgba(0,0,0,.12)"/><circle cx="-24" cy="0" r="18" fill="${c}"/><circle cx="0" cy="-10" r="24" fill="${c}"/><circle cx="26" cy="-2" r="18" fill="${c}"/><rect x="-42" y="0" width="86" height="16" rx="8" fill="${c}"/></g>`;
+  const draw=()=>{let z=B;F.forEach((f,i)=>{if(on[i])z+=f[1]});const p=sig(z);
+    el.querySelector('#wp').textContent=Math.round(p*100)+' %';
+    const top=mixc('#4aa8ff','#4f5a6b',p),bot=mixc('#bfe3ff','#8f99a8',p),cc=mixc('#ffffff','#6b7484',Math.min(1,p*1.2));
+    let drops='';if(p>.45){const r=rng(7),n=Math.round((p-.45)*120);for(let i=0;i<n;i++){const x=r()*420-10,y=r()*120+40,d=(r()*.7).toFixed(2);drops+=`<line class="drop" style="animation-delay:-${d}s" x1="${x}" y1="${y}" x2="${x-4}" y2="${y+12}" stroke="#d8ecff" stroke-width="2" stroke-linecap="round" opacity=".85"/>`}}
+    const nc=1+(on[0]?2:0)+(on[2]?1:0)+(on[1]?1:0);const cl=[[300,52,1],[215,82,.85],[380,108,.7],[250,26,.7],[170,128,.6]].slice(0,nc).map(c=>cloud(c[0],c[1],c[2],cc)).join('');
+    svg.innerHTML=`<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="400" height="200" fill="url(#skyg)"/><g opacity="${(1-p).toFixed(2)}"><circle cx="330" cy="46" r="30" fill="#ffd54a"/><circle cx="330" cy="46" r="40" fill="#ffd54a" opacity=".25"/></g>${cl}${drops}<path d="M0 170q100-30 200-6t200-12v48H0z" fill="${mixc('#5fae4e','#41704a',p)}"/><path d="M0 182q120-18 240 0t160-4v22H0z" fill="${mixc('#4a9640','#355f3d',p)}"/><g transform="translate(70 140)"><rect x="0" y="12" width="40" height="30" fill="#f2e6d0"/><path d="M-5 14L20-6L45 14z" fill="#d62828"/><rect x="15" y="24" width="10" height="18" fill="#8a5a3c"/><rect x="4" y="18" width="8" height="8" fill="#9fd0ff"/></g>`};
+  el.querySelectorAll('.tog').forEach(b=>{b.onclick=()=>{const i=+b.dataset.i;on[i]=on[i]?0:1;b.setAttribute('aria-pressed',String(!!on[i]));sTick();draw()}});
+  draw()};
+
+const TL=[[1950,'Der Turing-Test','Alan Turing fragt: „Können Maschinen denken?“ Sein Test: Merkt ein Mensch im Chat nicht mehr, ob er mit einer Maschine schreibt, gilt sie als intelligent.'],
+[1956,'Der Begriff entsteht','Auf der Dartmouth-Konferenz prägt John McCarthy den Begriff „Künstliche Intelligenz“. KI wird zur eigenen Wissenschaft.'],
+[1966,'ELIZA','Joseph Weizenbaums Chatbot ELIZA spielt eine Therapeutin, mit ein paar Dutzend Regeln. Viele Menschen fühlen sich trotzdem verstanden.'],
+[1974,'Erster KI-Winter','Die großen Versprechen bleiben unerfüllt, Computer sind zu schwach. Forschungsgeld und Interesse brechen ein.'],
+[1997,'Deep Blue','IBMs Schachcomputer schlägt Weltmeister Garri Kasparow. Noch mit viel Rechenkraft statt mit Lernen.'],
+[2011,'Watson','IBM Watson gewinnt die Quizshow Jeopardy! gegen die besten menschlichen Spieler.'],
+[2016,'AlphaGo','DeepMinds AlphaGo besiegt einen der weltbesten Go-Spieler. Go galt als zu komplex für Computer. Möglich durch Deep Learning und verstärkendes Lernen.'],
+[2017,'Der Transformer','Google-Forschende stellen die Transformer-Architektur vor. Sie ist die Grundlage aller heutigen großen Sprachmodelle.'],
+[2020,'GPT-3','OpenAI zeigt mit GPT-3, wie gut große Sprachmodelle Texte schreiben, übersetzen und zusammenfassen können.'],
+[2022,'ChatGPT','ChatGPT wird für alle freigegeben und erreicht in Rekordzeit Millionen Menschen. KI wird Alltag.'],
+[2025,'KI-Agenten','KI erledigt zunehmend ganze Arbeitsabläufe in vielen Schritten: recherchieren, planen, Werkzeuge nutzen.']];
+WG.timeline=el=>{let cur=0;const X=y=>((y-1945)/(2030-1945)*100).toFixed(2)+'%';
+  el.innerHTML=head('Zeitreise durch die KI-Geschichte')+`<div class="tl"><div class="win" style="left:${X(1974)};width:calc(${X(1980)} - ${X(1974)})" title="KI-Winter"></div><div class="win" style="left:${X(1987)};width:calc(${X(1993)} - ${X(1987)})" title="KI-Winter"></div><div class="axis"></div>${[1950,1970,1990,2010,2030].map(y=>`<span class="yr" style="left:${X(y)}">${y}</span>`).join('')}${TL.map((t,i)=>`<button class="dot" data-i="${i}" style="left:${X(t[0])};top:${i%2?58:34}px" aria-label="${t[0]}: ${t[1]}"></button>`).join('')}</div><p class="note" style="margin:0 0 8px">Hellblau: die beiden KI-Winter.</p><div class="tlc" aria-live="polite"></div><div class="ctl"><button class="btn g s" id="tp">‹ Zurück</button><button class="btn s" id="tn">Weiter ›</button></div>`;
+  const show=()=>{const t=TL[cur];el.querySelector('.tlc').innerHTML=`<span class="y">${t[0]}</span><h4>${t[1]}</h4><p style="margin:0">${t[2]}</p>`;el.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));el.querySelector('#tp').disabled=cur===0;el.querySelector('#tn').disabled=cur===TL.length-1};
+  el.querySelectorAll('.dot').forEach(d=>{d.onclick=()=>{cur=+d.dataset.i;sTick();show()}});
+  el.querySelector('#tp').onclick=()=>{cur--;show()};el.querySelector('#tn').onclick=()=>{cur++;sTick();show()};show()};
+
+const DGT={0:['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],1:['..#..','.##..','..#..','..#..','..#..','..#..','.###.'],4:['#...#','#...#','#...#','#####','....#','....#','....#'],7:['#####','....#','...#.','..#..','.#...','.#...','.#...']};
+const DV=k=>DGT[k].join('').split('').map(c=>c==='#'?1:0);
+WG.digits=el=>{let px=DV(7).slice();
+  el.innerHTML=head('Zeichne eine Ziffer: 0, 1, 4 oder 7')+`<div class="dg"><div><div class="px" role="group" aria-label="Zeichenfeld 5 mal 7 Pixel">${px.map((v,i)=>`<button data-i="${i}" aria-label="Pixel ${i+1}"></button>`).join('')}</div><div class="ctl"><button class="btn g s" id="dc">Löschen</button><button class="btn g s" id="dr">Zufall</button></div></div><div><svg class="net" viewBox="0 0 296 110" aria-hidden="true"></svg><div id="dout"></div></div></div><p class="note" style="margin-top:10px">Tippe Pixel an. Das vereinfachte Modell vergleicht dein Bild mit gelernten Mustern. Ein echtes Netz lernt aus zehntausenden Beispielen und erkennt alle zehn Ziffern.</p>`;
+  const net=el.querySelector('.net');
+  const drawNet=act=>{const L=[[20,6,'var(--ink)'],[100,5,'#2f62ef'],[180,5,'#2f62ef'],[260,4,'#ffc93c']];const P=L.map(([x,n])=>Array.from({length:n},(_,i)=>[x,8+(i+.5)*(94/n)]));let s='';
+    for(let l=0;l<3;l++)for(const a of P[l])for(const b of P[l+1])s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-opacity="${act?(.08+Math.random()*.3).toFixed(2):.12}"/>`;
+    P.forEach((c,l)=>c.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="7" fill="${L[l][2]}" opacity="${l===3&&act?(i===act.best?1:.35):1}"/>`+(l===3?`<text x="${x+12}" y="${y+5}" font-size="13" font-weight="700" fill="var(--ink)">${[0,1,4,7][i]}</text>`:'')}));
+    net.innerHTML=s};
+  const run=()=>{const n=px.reduce((a,b)=>a+b,0),out=el.querySelector('#dout');
+    if(!n){out.innerHTML='<p class="note">Zeichne etwas, dann rechnet das Netz.</p>';drawNet(null);return}
+    const keys=[0,1,4,7],sc=keys.map(k=>{const t=DV(k);let d=0,nt=0;t.forEach((v,i)=>{d+=v*px[i];nt+=v});return d/Math.sqrt(nt*n)}),ex=sc.map(s=>Math.exp(s*12)),sum=ex.reduce((a,b)=>a+b,0),pr=ex.map(e=>e/sum),best=pr.indexOf(Math.max(...pr));
+    drawNet({best});
+    out.innerHTML=keys.map((k,i)=>`<div class="prob ${i===best?'best':''}"><span>Ziffer ${k}</span><span class="t"><i style="width:${(pr[i]*100).toFixed(1)}%"></i></span><span>${Math.round(pr[i]*100)} %</span></div>`).join('')};
+  const paint=()=>{el.querySelectorAll('.px button').forEach((b,i)=>b.classList.toggle('on',!!px[i]));run()};
+  el.querySelectorAll('.px button').forEach(b=>{b.onclick=()=>{const i=+b.dataset.i;px[i]=px[i]?0:1;sTick();paint()}});
+  el.querySelector('#dc').onclick=()=>{px=px.map(()=>0);paint()};
+  el.querySelector('#dr').onclick=()=>{const k=[0,1,4,7][Math.floor(Math.random()*4)];px=DV(k).map(v=>Math.random()<.12?1-v:v);paint()};
+  paint()};
+
+WG.fruit=el=>{const g=GEN;let pts=[[7.5,7.2,0],[8,7.8,0],[6.8,6.9,0],[7.2,6.4,0],[8.4,7.6,0],[7.0,7.6,0],[5.8,9.5,1],[6.2,10.2,1],[5.5,8.8,1],[6.6,9.8,1],[6.0,8.4,1],[5.2,9.9,1]];
+  let w=[.9,-.4],b=.3,tool=0,hist=[],epoch=0,running=false;
+  el.innerHTML=head('Lern-Labor: Äpfel oder Birnen?')+`<div class="plot" role="img" aria-label="Diagramm mit Äpfeln und Birnen nach Breite und Höhe, das Modell zieht eine Trennlinie"><svg></svg></div><div class="stat"><span>Lernrunde <b id="fe">0</b></span><span>Falsch einsortiert <b id="fm">0</b></span><span style="flex:1;min-width:160px">Fehlerkurve<svg id="fc" viewBox="0 0 160 40" style="width:100%;max-width:220px;height:40px;display:block"></svg></span></div><div class="ctl"><button class="btn s" id="fs">1 Lernrunde</button><button class="btn y s" id="fa">Automatisch trainieren</button><button class="btn g s" id="fr">Neu starten</button><span class="tabs" style="margin:0"><button class="tab on" data-t="0">+ Apfel</button><button class="tab" data-t="1">+ Birne</button></span></div><p class="note" style="margin-top:8px">Tippe ins Feld, um eigene Früchte hinzuzufügen. Blaue Fläche: Hier sagt das Modell „Apfel“, gelbe Fläche: „Birne“.</p>`;
+  const plot=el.querySelector('.plot'),svg=plot.querySelector('svg');
+  const nx=x=>(x-7)/1.5,ny=y=>(y-8.5)/1.5;
+  const pred=(x,y)=>sig(w[0]*nx(x)+w[1]*ny(y)+b);
+  const loss=()=>pts.reduce((a,p)=>{const q=Math.min(.999,Math.max(.001,pred(p[0],p[1])));return a-(p[2]?Math.log(q):Math.log(1-q))},0)/pts.length;
+  const miss=()=>pts.filter(p=>(pred(p[0],p[1])>.5?1:0)!==p[2]).length;
+  const stepT=()=>{let g0=0,g1=0,gb=0;for(const p of pts){const e=pred(p[0],p[1])-p[2];g0+=e*nx(p[0]);g1+=e*ny(p[1]);gb+=e}const n=pts.length,lr=1.2;w[0]-=lr*g0/n;w[1]-=lr*g1/n;b-=lr*gb/n;epoch++;hist.push(loss());if(hist.length>60)hist.shift()};
+  const apple=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="10" fill="#d62828"/><circle cx="-3" cy="-3" r="3" fill="#fff" opacity=".45"/><path d="M0-10q2-6 7-7q-1 6-7 7z" fill="#3f8f3a"/></g>`;
+  const pear=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0-13q5 0 5 7q6 4 6 10a11 10 0 0 1-22 0q0-6 6-10q0-7 5-7z" fill="#c8b400"/><circle cx="-3" cy="2" r="2.6" fill="#fff" opacity=".45"/><path d="M0-13v-4" stroke="#6b3f22" stroke-width="2"/></g>`;
+  const draw=()=>{const W=plot.clientWidth,H=plot.clientHeight;if(!W)return;const L=46,R=12,T=12,Bm=44;const sx=x=>L+(x-4)/(10-4)*(W-L-R),sy=y=>T+(1-(y-5.5)/(11.5-5.5))*(H-T-Bm);
+    let h='';const cx=22,cy=14;for(let i=0;i<cx;i++)for(let j=0;j<cy;j++){const x=4+(i+.5)*6/cx,y=5.5+(j+.5)*6/cy,p=pred(x,y);h+=`<rect x="${(sx(4+i*6/cx)).toFixed(1)}" y="${(sy(5.5+(j+1)*6/cy)).toFixed(1)}" width="${((W-L-R)/cx+.6).toFixed(1)}" height="${((H-T-Bm)/cy+.6).toFixed(1)}" fill="${p>.5?'#ffc93c':'#5b84ff'}" opacity="${(Math.abs(p-.5)*.5+.06).toFixed(2)}"/>`}
+    let line='';if(Math.abs(w[1])>1e-4){const yy=x=>8.5+1.5*(-(w[0]*nx(x)+b)/w[1]);line=`<line x1="${sx(4)}" y1="${sy(yy(4))}" x2="${sx(10)}" y2="${sy(yy(10))}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 5"/>`}
+    let ax='';for(let v=5;v<=10;v++)ax+=`<text x="${sx(v)}" y="${H-Bm+17}" text-anchor="middle" font-size="13" fill="var(--mut)">${v}</text>`;for(let v=6;v<=11;v++)ax+=`<text x="${L-8}" y="${sy(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${v}</text>`;
+    svg.innerHTML=`<defs><clipPath id="fcp"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-Bm}"/></clipPath></defs><g clip-path="url(#fcp)">${h}${line}</g>${ax}<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mut)">Breite in cm</text><text x="14" y="${(T+H-Bm)/2}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mut)" transform="rotate(-90 14 ${(T+H-Bm)/2})">Höhe in cm</text>${pts.map(p=>{const wr=(pred(p[0],p[1])>.5?1:0)!==p[2];return(wr?`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="15" fill="none" stroke="#d62828" stroke-width="2.5" stroke-dasharray="4 3"/>`:'')+(p[2]?pear(sx(p[0]),sy(p[1])):apple(sx(p[0]),sy(p[1])))}).join('')}`;
+    plot._map={L,R,T,Bm,W,H};
+    el.querySelector('#fe').textContent=epoch;el.querySelector('#fm').textContent=miss();
+    const fc=el.querySelector('#fc');if(hist.length>1){const mx=Math.max(...hist,.01);fc.innerHTML=`<polyline fill="none" stroke="var(--blue)" stroke-width="2.5" points="${hist.map((v,i)=>`${(i/(hist.length-1)*156+2).toFixed(1)},${(38-v/mx*34).toFixed(1)}`).join(' ')}"/>`}else fc.innerHTML=''};
+  observe(plot,draw);
+  plot.onclick=e=>{const m=plot._map;if(!m)return;const r=plot.getBoundingClientRect(),x=4+(e.clientX-r.left-m.L)/(m.W-m.L-m.R)*6,y=5.5+(1-(e.clientY-r.top-m.T)/(m.H-m.T-m.Bm))*6;if(x<4||x>10||y<5.5||y>11.5)return;pts.push([x,y,tool]);sTick();draw()};
+  el.querySelectorAll('[data-t]').forEach(t=>{t.onclick=()=>{tool=+t.dataset.t;el.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===t))}});
+  el.querySelector('#fs').onclick=()=>{stepT();sTick();draw()};
+  el.querySelector('#fa').onclick=async()=>{if(running)return;running=true;for(let i=0;i<40;i++){if(g!==GEN)return;stepT();draw();await wait(70)}running=false;if(g===GEN){sOk();mood('wow',miss()?'Fast! Ein paar Früchte liegen auf der falschen Seite. Mehr Daten oder ein komplexeres Modell würden helfen.':'Alles richtig einsortiert! So sieht Lernen aus: Fehler messen, Gewichte anpassen, wiederholen.')}};
+  el.querySelector('#fr').onclick=()=>{w=[.9,-.4];b=.3;epoch=0;hist=[];draw()};
+  draw()};
+
+WG.overfit=el=>{const f=x=>.8*Math.sin(3.6*x),DEG=[1,3,4,6,9];
+  const tr=[-.97,-.86,-.6,-.48,-.12,.02,.36,.48,.78,.95].map((x,i)=>[x,f(x)+[.18,-.2,.15,.22,-.2,.16,-.22,.12,.2,-.17][i]]),te=[-.73,-.3,.19,.62,.87].map((x,i)=>[x,f(x)+[.06,-.08,.07,-.05,.08][i]]);let lvl=1,deg=1;
+  const fit=d=>{const n=d+1,A=Array.from({length:n},()=>Array(n+1).fill(0));for(const[x,y]of tr){const v=Array.from({length:n},(_,k)=>x**k);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=v[i]*v[j];A[i][n]+=v[i]*y}}for(let i=0;i<n;i++)A[i][i]+=1e-9;
+    for(let c=0;c<n;c++){let p=c;for(let i=c+1;i<n;i++)if(Math.abs(A[i][c])>Math.abs(A[p][c]))p=i;[A[c],A[p]]=[A[p],A[c]];for(let i=0;i<n;i++)if(i!==c){const m=A[i][c]/A[c][c];for(let j=c;j<=n;j++)A[i][j]-=m*A[c][j]}}return A.map((row,i)=>row[n]/row[i])};
+  const ev=(c,x)=>c.reduce((a,k,i)=>a+k*x**i,0);
+  el.innerHTML=head('Der Komplexitäts-Regler')+`<div class="plot nc" role="img" aria-label="Kurve durch Trainingspunkte, Testpunkte hohl"><svg></svg></div><label for="ov" style="display:block;margin-top:10px"><b>Komplexität des Modells: <span id="ovv">1 von 5</span></b></label><input id="ov" type="range" min="1" max="5" step="1" value="1"><div id="oe"></div><div class="fb show" id="ot" style="margin-top:8px"></div><p class="note">Gefüllte Punkte: Trainingsdaten. Hohle Punkte: Testdaten, die das Modell nie gesehen hat.</p>`;
+  const plot=el.querySelector('.plot'),svg=plot.querySelector('svg');
+  const draw=()=>{const W=plot.clientWidth,H=plot.clientHeight;if(!W)return;const c=fit(deg),sx=x=>16+(x+1)/2*(W-32),sy=y=>H/2-y*(H/2-20)/1.1,cl=y=>Math.max(-1.5,Math.min(1.5,y));
+    let d='';for(let i=0;i<=200;i++){const x=-1+i/100;d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(cl(ev(c,x))).toFixed(1)}
+    svg.innerHTML=`<line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="3.5" stroke-linejoin="round"/>${tr.map(p=>`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="7" fill="#d62828"/>`).join('')}${te.map(p=>`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`).join('')}`;
+    const mse=a=>a.reduce((s,p)=>s+(ev(c,p[0])-p[1])**2,0)/a.length,e1=mse(tr),e2=Math.min(mse(te),2),mx=.3;
+    el.querySelector('#oe').innerHTML=`<div class="ebar"><span>Fehler Training</span><span class="t"><i style="width:${Math.min(100,e1/mx*100)}%;background:#d62828"></i></span><span>${e1.toFixed(2)}</span></div><div class="ebar"><span>Fehler Test</span><span class="t"><i style="width:${Math.min(100,e2/mx*100)}%;background:var(--ink)"></i></span><span>${e2.toFixed(2)}</span></div>`;
+    const ot=el.querySelector('#ot');ot.className='fb show '+(lvl===1||lvl===5?'bad':'ok');
+    ot.innerHTML=lvl===1?'<b>Zu einfach (Underfitting):</b> Eine gerade Linie übersieht das Wellen-Muster. Beide Fehler sind hoch.':lvl<=3?'<b>Passt:</b> Das Modell erfasst das Muster, nicht das Rauschen. Auch bei den Testdaten liegt es richtig.':lvl===4?'<b>Vorsicht:</b> Der Trainingsfehler sinkt weiter, aber der Testfehler steigt schon. Das Modell beginnt, sich das Rauschen zu merken.':'<b>Auswendig gelernt (Overfitting):</b> Die Kurve verbiegt sich, um jeden Trainingspunkt exakt zu treffen. Trainingsfehler null, aber bei neuen Daten liegt das Modell weit daneben.'};
+  observe(plot,draw);el.querySelector('#ov').oninput=e=>{lvl=+e.target.value;deg=DEG[lvl-1];el.querySelector('#ovv').textContent=lvl+' von 5';draw()};draw()};
+
+const PRE=['un','ver','be','ge','zer','ent','vor','über'],SUF=['ungen','ung','keit','heit','lich','isch','igen','tion','chen','en','er','es','te'];
+function tokenize(text){const out=[];for(const m of text.matchAll(/[A-Za-zÄÖÜäöüß]+|\d+|[^\sA-Za-zÄÖÜäöüß\d]/g)){const w=m[0];
+  if(/^\d+$/.test(w)){for(let i=0;i<w.length;i+=3)out.push(w.slice(i,i+3));continue}
+  if(w.length<=5||!/[a-zäöüß]/i.test(w)){out.push(w);continue}
+  const lw=w.toLowerCase(),parts=[];let s=0,e=w.length,suf='';const p=PRE.find(x=>lw.startsWith(x)&&lw.length-x.length>=4);if(p){parts.push(w.slice(0,p.length));s=p.length}
+  const x=SUF.find(x=>lw.endsWith(x)&&e-s-x.length>=3);if(x){suf=w.slice(e-x.length);e-=x.length}
+  let mid=w.slice(s,e);while(mid.length>6){parts.push(mid.slice(0,4));mid=mid.slice(4)}parts.push(mid);if(suf)parts.push(suf);out.push(...parts)}return out}
+WG.tokens=el=>{const C=['#ffd970','#a8c5ff','#ffb3b3','#b5e3b0','#e2c4ff','#ffcf9e'];
+  el.innerHTML=head('Der Token-Zerleger')+`<label for="ti" class="sr">Text zum Zerlegen</label><input id="ti" class="tokin" value="Künstliche Intelligenz verändert unseren Arbeitsalltag grundlegend."><div class="tabs" style="margin-top:8px"><button class="tab" data-x="Die Datenschutzgrundverordnung gilt seit 2018.">Langes Wort</button><button class="tab" data-x="The cat sat on the mat.">Englisch</button><button class="tab" data-x="Hallo! Wie geht es dir?">Kurz</button></div><div class="toks" aria-live="polite"></div><div class="stat"><span><b id="tw">0</b> Wörter</span><span><b id="tt">0</b> Tokens</span></div><p class="note">Vereinfachte Darstellung. Echte Tokenizer haben ein festes Vokabular von zehntausenden Wortteilen. Häufige Wörter sind ein Token, seltene und lange Wörter werden zerlegt. Deutsche Texte brauchen deshalb oft mehr Tokens als englische.</p>`;
+  const inp=el.querySelector('#ti');const run=()=>{const t=tokenize(inp.value);el.querySelector('.toks').innerHTML=t.map((x,i)=>`<span style="background:${C[i%C.length]}">${esc(x)}</span>`).join('');el.querySelector('#tw').textContent=(inp.value.match(/[A-Za-zÄÖÜäöüß\d]+/g)||[]).length;el.querySelector('#tt').textContent=t.length};
+  inp.oninput=run;el.querySelectorAll('[data-x]').forEach(b=>{b.onclick=()=>{inp.value=b.dataset.x;run()}});run()};
+
+const EMB=[['Hund',14,76,0],['Katze',24,86,0],['Pferd',8,66,0],['Apfel',62,84,1],['Birne',72,78,1],['Banane',60,70,1],['Auto',66,26,2],['Fahrrad',74,38,2],['Zug',58,14,2],['König',26,24,3],['Königin',32,48,3],['Mann',8,14,3],['Frau',14,38,3]];
+WG.embed=el=>{let sel=null,ana=false;const CC=['#3f8f3a','#d62828','#1d4ed8','#9b51e0'];
+  el.innerHTML=head('Die Landkarte der Bedeutungen')+`<div class="plot nc" style="height:340px" role="img" aria-label="Wörter als Punkte, ähnliche Wörter liegen nah beieinander"><svg></svg></div><div class="ctl"><button class="btn y s" id="ea">Rechnen mit Bedeutung: König − Mann + Frau</button></div><div class="fb show" id="et">Tippe ein Wort an, um seine nächsten Nachbarn zu sehen.</div>`;
+  const plot=el.querySelector('.plot'),svg=plot.querySelector('svg');
+  const draw=()=>{const W=plot.clientWidth,H=plot.clientHeight;if(!W)return;const sx=x=>20+x/100*(W-40),sy=y=>H-20-y/100*(H-40);
+    const blobs=['Tiere','Obst','Fahrzeuge','Menschen'].map((n,i)=>{const M=EMB.filter(e=>e[3]===i),X=M.map(e=>sx(e[1])),Y=M.map(e=>sy(e[2])),x0=Math.min(...X),x1=Math.max(...X)+46,y0=Math.min(...Y),y1=Math.max(...Y),cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2+26,ry=(y1-y0)/2+24;
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${CC[i]}" opacity=".12"/><text x="${cx}" y="${cy<H/2?cy-ry-6:cy+ry+14}" text-anchor="middle" font-size="13" font-weight="700" fill="${CC[i]}">${n}</text>`}).join('');
+    let lines='';if(sel!==null){const a=EMB[sel];EMB.map((b,i)=>[i,Math.hypot(a[1]-b[1],a[2]-b[2])]).filter(x=>x[0]!==sel&&x[1]<32).sort((p,q)=>p[1]-q[1]).slice(0,3).forEach(([i])=>{lines+=`<line x1="${sx(a[1])}" y1="${sy(a[2])}" x2="${sx(EMB[i][1])}" y2="${sy(EMB[i][2])}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`})}
+    if(ana){const g=n=>EMB.find(e=>e[0]===n),K=g('König'),M=g('Mann'),F=g('Frau'),Q=g('Königin');lines+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d62828"/></marker></defs><line x1="${sx(M[1])}" y1="${sy(M[2])}" x2="${sx(K[1])}" y2="${sy(K[2])}" stroke="#d62828" stroke-width="3.5" marker-end="url(#ah)"/><line x1="${sx(F[1])}" y1="${sy(F[2])}" x2="${sx(Q[1])}" y2="${sy(Q[2])}" stroke="#d62828" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#ah)"/>`}
+    svg.innerHTML=blobs+lines+EMB.map((e,i)=>`<g class="ew" data-i="${i}" style="cursor:pointer"><circle cx="${sx(e[1])}" cy="${sy(e[2])}" r="${i===sel||(ana&&e[0]==='Königin')?10:7}" fill="${CC[e[3]]}" stroke="var(--bg)" stroke-width="2"/><text x="${sx(e[1])+12}" y="${sy(e[2])+5}" font-size="15" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${e[0]}</text></g>`).join('');
+    svg.querySelectorAll('.ew').forEach(g=>{g.onclick=()=>{sel=+g.dataset.i;ana=false;sTick();el.querySelector('#et').innerHTML=`<b>${EMB[sel][0]}</b>: Die nächsten Nachbarn sind die Wörter mit der ähnlichsten Bedeutung. Das Modell hat das gelernt, weil sie in Texten in ähnlichen Zusammenhängen vorkommen.`;draw()}})};
+  observe(plot,draw);
+  el.querySelector('#ea').onclick=()=>{ana=true;sel=null;sOk();el.querySelector('#et').innerHTML='Der Schritt von „Mann“ zu „König“ ist derselbe wie von „Frau“ zu „Königin“. Die Richtung bedeutet ungefähr „königlich“. <b>König − Mann + Frau ≈ Königin.</b> So rechnen Modelle mit Bedeutung.';draw()};draw()};
+
+WG.attention=el=>{const S=[{w:['Die','Bank','im','Park','war','nass','vom','Regen'],a:[2,0,4,34,5,24,4,27],m:'Sitzbank',why:'„Park“, „nass“ und „Regen“ bekommen die meiste Aufmerksamkeit.'},{w:['Die','Bank','hat','die','Zinsen','für','Kredite','erhöht'],a:[2,0,4,2,38,3,31,20],m:'Geldinstitut',why:'„Zinsen“, „Kredite“ und „erhöht“ bekommen die meiste Aufmerksamkeit.'}];let k=0;
+  el.innerHTML=head('Wohin schaut das Wort „Bank“?')+`<div class="tabs"><button class="tab on" data-k="0">Satz 1</button><button class="tab" data-k="1">Satz 2</button></div><div class="attw"><svg aria-hidden="true"></svg><div class="att"></div></div><div class="fb show" id="am"></div><p class="note">Die Prozentwerte sind zur Veranschaulichung ausgedacht. Echte Modelle berechnen solche Gewichte für jedes Wort gegenüber jedem anderen, in vielen Ebenen gleichzeitig.</p>`;
+  const show=()=>{const s=S[k];el.querySelector('.att').innerHTML=s.w.map((w,i)=>i===1?`<span class="me">${w}<small>betrachtet</small></span>`:`<span style="background:color-mix(in srgb,#ffc93c ${Math.round(s.a[i]*2.4)}%,var(--bg))${s.a[i]>=15?';color:#121a2e':''}">${w}<small style="color:inherit;opacity:.75">${s.a[i]} %</small></span>`).join('');el.querySelector('#am').innerHTML=`Bedeutung erkannt: <b>Bank = ${s.m}</b>. ${s.why}`;arcs()};
+  const arcs=()=>{const w=el.querySelector('.attw'),sv=w.querySelector('svg'),sp=[...w.querySelectorAll('.att span')],me=sp[1];if(!me)return;const R=w.getBoundingClientRect(),m=me.getBoundingClientRect(),mx=m.left+m.width/2-R.left,my=m.top-R.top;
+    sv.innerHTML=sp.map((x,i)=>{if(i===1)return'';const b=x.getBoundingClientRect();if(Math.abs(b.top-m.top)>4)return'';const a=S[k].a[i],bx=b.left+b.width/2-R.left,h=Math.min(58,16+Math.abs(bx-mx)*.22);return`<path d="M${mx} ${my}C${mx} ${my-h} ${bx} ${my-h} ${bx} ${my}" fill="none" stroke="#e0a400" stroke-width="${(1+a/3.2).toFixed(1)}" stroke-linecap="round" opacity="${(.25+a/50).toFixed(2)}"/>`}).join('')};
+  observe(el.querySelector('.attw'),arcs);
+  el.querySelectorAll('[data-k]').forEach(b=>{b.onclick=()=>{k=+b.dataset.k;el.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));sTick();show()}});show()};
+
+WG.pipeline=el=>{const P=[['1. Vortraining (Pre-Training)','Das Modell liest riesige Textmengen aus Internet, Büchern und Artikeln und lernt eine einzige Aufgabe: das nächste Token vorherzusagen. Dabei entsteht breites Sprach- und Weltwissen, aber noch kein höflicher Assistent.','book'],['2. Feinabstimmung (Fine-Tuning)','Mit vielen ausgewählten Beispielen guter Gespräche lernt das Modell, Fragen zu beantworten, Anweisungen zu folgen und hilfreich zu sein.','chat'],['3. Feedback von Menschen','Menschen vergleichen und bewerten Antworten. Das Modell lernt, hilfreiche, ehrliche und sichere Antworten zu bevorzugen. Fachbegriff: Reinforcement Learning from Human Feedback (RLHF).','thumb']];let k=0;
+  const ico={book:'<rect x="10" y="12" width="26" height="36" rx="3" fill="#1d4ed8"/><rect x="38" y="12" width="26" height="36" rx="3" fill="#2f62ef"/><path d="M14 20h18M14 26h18M14 32h14M42 20h18M42 26h18M42 32h12" stroke="#fff" stroke-width="2.5"/>',chat:'<rect x="8" y="10" width="40" height="24" rx="8" fill="#1d4ed8"/><path d="M16 34l-4 8 12-8z" fill="#1d4ed8"/><rect x="28" y="30" width="38" height="22" rx="8" fill="#ffc93c"/><path d="M56 52l6 6-2-6z" fill="#ffc93c"/>',thumb:'<path d="M14 30h10v24H14z" fill="#1d4ed8"/><path d="M26 30l10-18q6 0 5 8l-2 8h16q6 0 5 7l-3 14q-1 5-7 5H26z" fill="#ffc93c"/>'};
+  el.innerHTML=head('So entsteht ein Sprachmodell')+`<div class="tabs">${P.map((p,i)=>`<button class="tab ${i?'':'on'}" data-k="${i}">${p[0]}</button>`).join('')}</div><div class="tlc" id="pp"></div>
+  <h4 style="margin-top:18px">Das Kontextfenster: das Gedächtnis eines Chats</h4><p style="margin-bottom:6px">Ein Modell kann nur eine begrenzte Menge Text auf einmal berücksichtigen. Wird ein Chat zu lang, fallen die ältesten Teile heraus. Zieh am Regler, um den Chat wachsen zu lassen:</p><input id="cwl" type="range" min="2" max="24" value="6" aria-label="Länge des Chats"><div class="cw" id="cw"></div><p class="note" id="cwn"></p>`;
+  const show=()=>{const p=P[k];el.querySelector('#pp').innerHTML=`<svg viewBox="0 0 72 64" style="width:72px;grid-row:span 2" aria-hidden="true">${ico[p[2]]}</svg><h4>${p[0]}</h4><p style="margin:0">${p[1]}</p>`};
+  const cw=()=>{const n=+el.querySelector('#cwl').value,win=10;el.querySelector('#cw').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<n-win?'out':''}">${i+1}</i>`).join('');el.querySelector('#cwn').textContent=n>win?`${n-win} ältere Nachrichten passen nicht mehr ins Fenster und werden „vergessen“. Tipp: Bei langen Aufgaben einen neuen Chat mit Zusammenfassung starten.`:'Alle Nachrichten passen ins Kontextfenster.'};
+  el.querySelectorAll('[data-k]').forEach(b=>{b.onclick=()=>{k=+b.dataset.k;el.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));sTick();show()}});el.querySelector('#cwl').oninput=cw;show();cw()};
+
+WG.rag=el=>{let on=false;
+  el.innerHTML=head('Mit oder ohne Unterlagen?')+`<div class="chat"><div class="pr"><b>Frage:</b> Wie viele Urlaubstage habe ich laut unserer Betriebsvereinbarung?</div><button class="tog" id="rt" aria-pressed="false"><span class="sw"></span><span>Betriebsvereinbarung als Dokument anhängen</span></button><div class="ans" aria-live="polite"></div></div>`;
+  const show=()=>{el.querySelector('.ans').innerHTML=on?`<span class="tagp g">belegt</span><p style="margin:0">Laut § 4 Abs. 2 der Betriebsvereinbarung hast du <b>28 Urlaubstage</b> pro Jahr. Zusätzlich sind der 24. und der 31. Dezember arbeitsfrei.</p><div class="doc">§ 4 Urlaub (2) Beschäftigte erhalten <mark>28 Arbeitstage</mark> Erholungsurlaub. <mark>Der 24.12. und 31.12. sind arbeitsfrei.</mark></div><p class="note" style="margin:8px 0 0">Die Antwort stützt sich auf die gefundene Stelle, die du selbst nachlesen kannst.</p>`:`<span class="tagp r">geraten</span><p style="margin:0">In Deutschland sind <b>30 Urlaubstage</b> üblich. Deine Betriebsvereinbarung sieht daher wahrscheinlich 30 Tage vor.</p><p class="note" style="margin:8px 0 0">Klingt plausibel, ist aber eine Vermutung. Die KI kennt eure Vereinbarung nicht.</p>`};
+  el.querySelector('#rt').onclick=e=>{on=!on;e.currentTarget.setAttribute('aria-pressed',String(on));on?sOk():sTick();show()};show()};
+
+WG.flow=el=>{let mode=0;
+  el.innerHTML=head('Der Weg deiner Eingabe')+`<div class="tabs"><button class="tab on" data-m="0">Öffentliches KI-Tool</button><button class="tab" data-m="1">Freigegebenes Firmen-Tool</button></div><div class="fl"><svg viewBox="0 0 600 150" aria-hidden="true"></svg><div class="lbls"></div></div>`;
+  const svg=el.querySelector('svg');
+  const show=()=>{const pub=!mode,path='M70 80 C150 30 190 30 230 80 S 330 130 380 80 S 480 30 525 80';
+    const lap='<g transform="translate(70 80)"><rect x="-34" y="-30" width="68" height="44" rx="5" fill="#2b3142"/><rect x="-29" y="-25" width="58" height="34" rx="2" fill="#9fd0ff"/><path d="M-44 16h88l-6 8h-76z" fill="#545c70"/></g>';
+    const cl=`<g transform="translate(230 80)"><circle cx="-18" cy="0" r="18" fill="${pub?'#c9d3e6':'#b5e3b0'}"/><circle cx="4" cy="-10" r="24" fill="${pub?'#c9d3e6':'#b5e3b0'}"/><circle cx="24" cy="2" r="16" fill="${pub?'#c9d3e6':'#b5e3b0'}"/><rect x="-36" y="0" width="76" height="18" rx="9" fill="${pub?'#c9d3e6':'#b5e3b0'}"/>${pub?'':'<path d="M-6 -6h12v12h-12z" fill="#157347"/><path d="M-3 -6v-5a3 3 0 0 1 6 0v5" stroke="#157347" stroke-width="2.5" fill="none"/>'}</g>`;
+    const srv=`<g transform="translate(380 80)">${[0,1,2].map(i=>`<rect x="-30" y="${-34+i*24}" width="60" height="20" rx="4" fill="${pub?'#545c70':'#1d4ed8'}"/><circle cx="-20" cy="${-24+i*24}" r="3" fill="#4fd18c"/>`).join('')}</g>`;
+    const tr=`<g transform="translate(525 80)"><circle r="34" fill="${pub?'#ffc93c':'#e3e7ef'}"/><text y="-4" text-anchor="middle" font-size="15" font-weight="800" fill="#121a2e" font-family="Barlow Condensed,sans-serif">TRAINING</text><text y="16" text-anchor="middle" font-size="22" font-weight="800" fill="${pub?'#121a2e':'#d62828'}">${pub?'?':'✕'}</text></g>`;
+    svg.innerHTML=`<path d="${path}" fill="none" stroke="var(--line)" stroke-width="6" stroke-dasharray="2 10" stroke-linecap="round"/>${lap}${cl}${srv}${tr}<g><rect x="-14" y="-9" width="28" height="18" rx="3" fill="#d62828"/><path d="M-14 -9l14 10 14-10" stroke="#fff" stroke-width="2" fill="none"/><animateMotion dur="3s" repeatCount="indefinite" path="${pub?path:'M70 80 C150 30 190 30 230 80 S 330 130 380 80'}"/></g>`;
+    el.querySelector('.lbls').innerHTML=pub?'<span>Dein Gerät<small>Prompt mit Daten</small></span><span>Internet<small>verschlüsselt unterwegs</small></span><span>Server des Anbieters<small>evtl. außerhalb der EU, wird gespeichert</small></span><span>Training?<small>je nach Anbieter und Einstellung</small></span>':'<span>Dein Gerät<small>Prompt mit Daten</small></span><span>Geschützte Verbindung<small>per Firmen-Login</small></span><span>Vertraglich geregelt<small>Speicherort und Löschung festgelegt</small></span><span>Kein Training<small>mit euren Daten, laut Vertrag</small></span>'};
+  el.querySelectorAll('[data-m]').forEach(b=>{b.onclick=()=>{mode=+b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));sTick();show()}});show()};
+
+WG.biassim=el=>{
+  el.innerHTML=head('Bewerbungs-KI im Test')+`<label for="bs"><b>Anteil Frauen unter den Einstellungen der letzten 10 Jahre: <span id="bv">15</span> %</b></label><input id="bs" type="range" min="5" max="50" step="5" value="15"><div class="ppl" id="bp"></div><div class="fb show" id="bt"></div><p class="note">Vereinfachte Simulation zur Veranschaulichung. Ein bekanntes Beispiel aus der Praxis: Ein großer Konzern stoppte 2018 eine Bewerbungs-KI, weil sie Frauen systematisch schlechter bewertete.</p>`;
+  const show=()=>{const s=+el.querySelector('#bs').value;el.querySelector('#bv').textContent=s;const rm=.7,rw=.7*Math.min(1,s/50),nw=Math.round(5*rw),nm=Math.round(5*rm);
+    const fig=(w,ok)=>`<svg viewBox="-26 -54 52 82" aria-hidden="true">${person(w?'#9b51e0':'#1d4ed8',w)}${ok?'<g transform="translate(14 -44)"><circle r="10" fill="#157347"/><path d="M-5 0l3 4 6-7" stroke="#fff" stroke-width="3" fill="none"/></g>':''}</svg>`;
+    el.querySelector('#bp').innerHTML=`<b>Frauen</b>${[0,1,2,3,4].map(i=>fig(1,i<nw)).join('')}<b>Männer</b>${[0,1,2,3,4].map(i=>fig(0,i<nm)).join('')}`;
+    el.querySelector('#bt').className='fb show '+(nw===nm?'ok':'bad');el.querySelector('#bt').innerHTML=`Die KI empfiehlt <b>${nw} von 5 Frauen</b> und <b>${nm} von 5 Männern</b>, bei exakt gleicher Qualifikation. ${nw===nm?'Ausgewogene Daten, faire Empfehlung.':'Die KI hat gelernt, wer früher eingestellt wurde, nicht wer gut ist.'}`};
+  el.querySelector('#bs').oninput=show;show()};
+
+const PYR=[['Unannehmbares Risiko','verboten','#b3121b',300,['Social Scoring von Menschen nach ihrem Verhalten','Manipulation, die Schwächen bestimmter Gruppen ausnutzt','Emotionserkennung am Arbeitsplatz und in Schulen (mit engen Ausnahmen)','Biometrische Echtzeit-Fernidentifizierung im öffentlichen Raum (mit engen Ausnahmen)'],'Diese Systeme sind in der EU verboten.'],
+['Hohes Risiko','strenge Auflagen','#c2410c',420,['KI zur Auswahl von Bewerbungen und zur Bewertung von Beschäftigten','Kreditwürdigkeitsprüfung','Betrieb kritischer Infrastruktur','Bewertung von Prüfungen in der Bildung'],'Risikomanagement, hochwertige Daten, Dokumentation, menschliche Aufsicht und Transparenz.'],
+['Begrenztes Risiko','Transparenzpflichten','#1d4ed8',540,['Chatbots','Deepfakes und KI-generierte Bilder, Videos, Stimmen','KI-generierte Texte zur Information der Öffentlichkeit'],'Kennzeichnen: Menschen müssen wissen, dass sie mit KI interagieren oder KI-Inhalte sehen.'],
+['Minimales Risiko','keine besonderen Pflichten','#4f5a73',660,['Schachcomputer und Videospiele','Produktempfehlungen im Onlineshop','Automatische Fotokorrektur'],'Keine besonderen Pflichten. Freiwillige Verhaltenskodizes sind möglich.']];
+WG.pyramid=el=>{let k=0;
+  el.innerHTML=head('Die Risiko-Pyramide')+`<div class="pyr">${PYR.map((p,i)=>`<button data-k="${i}" style="width:min(100%,${p[3]}px);background:${p[2]}"><b>${p[0]}</b><small>${p[1]}</small></button>`).join('')}</div><div class="pdet" aria-live="polite"></div>`;
+  const show=()=>{const p=PYR[k];el.querySelectorAll('.pyr button').forEach((b,i)=>b.classList.toggle('on',i===k));el.querySelector('.pdet').innerHTML=`<h4 style="color:${p[2]}">${p[0]}</h4><b>Beispiele</b><ul>${p[4].map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:8px 0 0"><b>Was gilt:</b> ${p[5]}</p>`};
+  el.querySelectorAll('.pyr button').forEach(b=>{b.onclick=()=>{k=+b.dataset.k;sTick();show()}});show()};
+
+const CH=[['Produktivität','<path d="M24 6l-12 22h10l-4 16 16-24H24z" fill="#ffc93c" stroke="#b37f00" stroke-width="1.5" stroke-linejoin="round"/>',['Texte schreiben und überarbeiten: Berichte, E-Mails, Konzepte','Ideen und Brainstorming für Projekte und Kampagnen','Übersetzungen für internationale Zusammenarbeit','E-Mail-Flut sortieren und Antworten entwerfen']],
+['Automatisierung','<circle cx="24" cy="24" r="12" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-dasharray="6 4"/><circle cx="24" cy="24" r="5" fill="#1d4ed8"/>',['Kundenanfragen rund um die Uhr vorbeantworten','Informationen aus Dokumenten und Formularen herausziehen','Abläufe wie Rechnungs- oder Bestellbearbeitung unterstützen','Daten bereinigen und pflegen']],
+['Qualität','<path d="M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z" fill="#d62828"/>',['Rechtschreibung, Grammatik und Stil prüfen','Einheitliche Begriffe und Struktur in großen Dokumenten','Fehler in Texten, Berichten und Code finden','Feedback auswerten und Verbesserungen ableiten']],
+['Analyse','<rect x="6" y="26" width="8" height="16" fill="#1d4ed8"/><rect x="20" y="16" width="8" height="26" fill="#2f62ef"/><rect x="34" y="6" width="8" height="36" fill="#ffc93c"/>',['Große Datenmengen auswerten, Trends erkennen','Markt und Wettbewerb beobachten','Stimmung in Kundenfeedback und Bewertungen messen','Diagramme und Tabellen interpretieren']]];
+WG.chancen=el=>{let k=0;
+  el.innerHTML=head('Wo KI im Job hilft')+`<div class="tiles">${CH.map((c,i)=>`<button class="tile" data-k="${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${c[1]}</svg>${c[0]}</button>`).join('')}</div><div class="pdet" aria-live="polite"></div>`;
+  const show=()=>{el.querySelectorAll('.tile').forEach((t,i)=>t.classList.toggle('on',i===k));el.querySelector('.pdet').innerHTML=`<h4>${CH[k][0]}</h4><ul>${CH[k][2].map(x=>`<li>${x}</li>`).join('')}</ul>`};
+  el.querySelectorAll('.tile').forEach(b=>{b.onclick=()=>{k=+b.dataset.k;sTick();show()}});show()};
+
+const AS=[['E-Mail-Assistent','Du bist mein Assistent für Kundenmails. Antworte freundlich, lösungsorientiert, per Sie. Maximal 150 Wörter. Erfinde keine Zusagen. Fehlen Infos, schreib [Bitte ergänzen].',['Tonalitäts-Leitfaden.pdf','Häufige Fragen.docx','Beispiel-Antworten.docx'],'Kunde fragt, wann seine Bestellung kommt.','Sehr geehrter Herr Weber, vielen Dank für Ihre Nachricht. Ihre Bestellung ist unterwegs und kommt voraussichtlich am [Bitte ergänzen] bei Ihnen an …'],
+['Protokoll-Assistent','Du erstellst aus Stichpunkten ein Meeting-Protokoll. Format: Titel, Datum, Teilnehmende, Ergebnisse, Aufgaben mit Verantwortlichen und Frist. Sachlich, knapp.',['Protokoll-Vorlage.docx','Teamliste.xlsx'],'Notizen: Budget ok, Anna klärt Raum bis Fr, Launch 3.5.','Ergebnisse: Budget freigegeben. Launch am 3. Mai. Aufgaben: Raumbuchung, verantwortlich Anna, bis Freitag.'],
+['Onboarding-Assistent','Du beantwortest Fragen neuer Kolleginnen und Kollegen. Nutze nur das hinterlegte Wissen und nenne die Quelle. Weißt du etwas nicht, verweise an die Personalabteilung.',['Mitarbeiterhandbuch.pdf','IT-Anleitungen.pdf','Ansprechpartner.xlsx'],'Wie beantrage ich Urlaub?','Urlaub beantragst du im Personalportal unter „Abwesenheiten“. Quelle: Mitarbeiterhandbuch, Kapitel 3.']];
+WG.assistant=el=>{let k=0;
+  el.innerHTML=head('Baukasten: KI-Assistent')+`<div class="tabs">${AS.map((a,i)=>`<button class="tab ${i?'':'on'}" data-k="${i}">${a[0]}</button>`).join('')}</div><div class="asst" id="ab"></div><ol class="loop" style="margin-top:14px"><li><b>Anwendungsfall</b>Wiederkehrend, länger als 10 bis 15 Minuten, textlastig, braucht menschliche Kontrolle.</li><li><b>Systemprompt</b>Wie soll das Ergebnis aussehen? Welche Schritte gehst du sonst selbst?</li><li><b>Wissensbasis</b>Richtlinien, Beispiele guter Ergebnisse, Produkt- und Kundenwissen.</li><li><b>Testen</b>Mit echten Fällen ausprobieren und den Systemprompt nachschärfen.</li></ol>`;
+  const show=()=>{const a=AS[k];el.querySelector('#ab').innerHTML=`<div><b>Systemprompt</b><code>${a[1]}</code></div><div><b>Wissensbasis</b>${a[2].map(f=>`<div class="bubble" style="margin-top:6px">${f}</div>`).join('')}</div><div><b>Im Einsatz</b><div class="bubble me">${a[3]}</div><div class="bubble">${a[4]}</div></div>`};
+  el.querySelectorAll('[data-k]').forEach(b=>{b.onclick=()=>{k=+b.dataset.k;el.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));sTick();show()}});show()};
+
+WG.agent=el=>{const g=GEN;const ST=['Ziel verstehen: „Bereite mein Kundengespräch morgen vor.“','Plan machen: Kalender, Mails, Notizen prüfen','Werkzeug nutzen: Termin im Kalender finden','Werkzeug nutzen: letzte Mails des Kunden lesen','Ergebnis prüfen: Vorgeschichte zusammenfassen','Entwurf: Agenda mit drei Gesprächszielen','Mensch prüft und gibt frei'];
+  el.innerHTML=head('Ein Agent bei der Arbeit')+`<div class="agent"><svg viewBox="-34 0 308 244" aria-hidden="true"><circle cx="120" cy="120" r="88" fill="none" stroke="var(--line)" stroke-width="14"/><g class="spin"><circle cx="120" cy="32" r="10" fill="#ffc93c"/></g>${[['Planen',120,20],['Handeln',222,124],['Prüfen',120,232],['Lernen',18,124]].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)" font-family="Barlow Condensed,sans-serif">${t}</text>`).join('')}<g transform="translate(120 120) scale(.75) translate(-50 -62)">${kai('happy').replace('<svg class="kai" viewBox="0 0 100 124" aria-hidden="true">','').replace('</svg>','')}</g></svg><div><ol>${ST.map(s=>`<li>${s}</li>`).join('')}</ol><div class="ctl"><button class="btn y s" id="ag">Agent starten</button></div></div></div>`;
+  el.querySelector('#ag').onclick=async e=>{e.currentTarget.disabled=true;const li=el.querySelectorAll('.agent li');li.forEach(x=>x.classList.remove('on'));for(let i=0;i<li.length;i++){await wait(650);if(g!==GEN)return;li[i].classList.add('on');sTick()}e.currentTarget.disabled=false;e.currentTarget.textContent='Nochmal'}};
+
+const PT=[['Persona','Als wer soll die KI handeln?','Du bist Datenschutzbeauftragte. Analysiere die neuen Vorschriften und erkläre, wie sie sich auf die Verarbeitung unserer Kundendaten auswirken.','Als Datenschutzbeauftragte würde ich zuerst betonen, dass für jede Verarbeitung über den Vertragszweck hinaus eine ausdrückliche Einwilligung nötig ist …','Wenn Fachwissen und eine bestimmte Perspektive gefragt sind.'],
+['Zielgruppe','Für wen ist das Ergebnis?','Erkläre KI-gestützte Betrugserkennung für Kundenberaterinnen ohne technische Vorkenntnisse.','Betrugserkennung mit KI bemerkt ungewöhnliche Muster bei Kontobewegungen, zum Beispiel plötzlich sehr hohe Überweisungen, und warnt, bevor Schaden entsteht.','Wenn du für Fachfremde, Führungskräfte oder Kunden schreibst.'],
+['Vorlage','Wie soll der Output aussehen?','Erstelle aus den Notizen ein Protokoll. Format: Datum: […] Teilnehmende: […] Ergebnisse: […] Aufgaben: […] – verantwortlich: […]','Datum: 20. Mai · Teilnehmende: Anna, Ben, Carla · Ergebnisse: Budget freigegeben · Aufgaben: Raum buchen – verantwortlich: Anna','Wenn Ergebnisse einheitlich und vergleichbar sein sollen.'],
+['Rezept','Große Aufgabe in Schritte zerlegen','Beschreibe 5 konkrete Schritte, um eine Marketingkampagne für unser neues Jugendkonto zu starten.','1. Zielgruppe definieren 2. Botschaft entwickeln 3. Kanäle wie Social Media wählen 4. Startdatum planen 5. Ergebnisse messen','Wenn du einen Plan, eine Anleitung oder einen Prozess brauchst.'],
+['Umgedrehte Rollen','Die KI fragt dich','Stelle mir 5 Fragen, die du beantwortet brauchst, um ein Weiterbildungsprogramm für unser Produktmanagement zu erstellen. Immer nur eine Frage auf einmal.','Frage 1: Welche Fähigkeiten sollen die Mitarbeitenden am Ende besonders beherrschen?','Wenn du selbst noch nicht weißt, welche Infos die KI braucht. Kombiniert sich gut mit Persona.']];
+WG.patterns=el=>{let k=0;
+  el.innerHTML=head('Der Muster-Katalog')+`<div class="tabs">${PT.map((p,i)=>`<button class="tab ${i?'':'on'}" data-k="${i}">${p[0]}</button>`).join('')}</div><div id="pt2"></div>`;
+  const show=()=>{const p=PT[k];el.querySelector('#pt2').innerHTML=`<h4>${p[0]}: ${p[1]}</h4><div class="g2"><div><b>Prompt</b><div class="bubble me">${p[2]}</div></div><div><b>Antwort</b><div class="bubble">${p[3]}</div></div></div><p style="margin:10px 0 0"><b>Wann nutzen?</b> ${p[4]}</p>`};
+  el.querySelectorAll('[data-k]').forEach(b=>{b.onclick=()=>{k=+b.dataset.k;el.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));sTick();show()}});show()};
+
+/* ================= step renderers ================= */
+const R={};
+R.learn=(s,el,done)=>{el.innerHTML=`<div class="learn"><h3>${s.h}</h3>${s.html}${s.w?'<div class="wdg"></div>':''}${s.after||''}</div>`;if(s.w)WG[s.w](el.querySelector('.wdg'));done(0,0)};
+
+R.mc=(s,el,done)=>{
+  const fig=s.fig==='people'?`<div style="margin:6px 0 14px"><svg viewBox="0 0 360 118" style="width:100%;max-width:520px;display:block" role="img" aria-label="Sechs Bilder, die fast identisch einen Mann im dunklen Anzug mit Krawatte zeigen">${[0,1,2,3,4,5].map(i=>`<rect x="${4+i*60}" y="4" width="52" height="108" rx="8" fill="${['#dfe7f5','#e9e3d8','#dde9e4','#e6e1ee','#e2e8ee','#ece5dc'][i]}"/><g transform="translate(${30+i*60} ${88+(i%2)*3})">${person(i===4?'#33415c':'#26324a')}</g>`).join('')}</svg></div>`:'';
+  el.innerHTML=`${fig}<p class="q">${s.q}</p><div class="opts">${s.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}<span class="why hide">${o[2]}</span></button>`).join('')}</div>`;
+  el.querySelectorAll('.opt').forEach(b=>{b.onclick=()=>{const i=+b.dataset.i,ok=!!s.opts[i][1];
+    el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const j=+x.dataset.i;if(s.opts[j][1]){x.classList.add('ok');x.querySelector('.why').classList.remove('hide')}});
+    if(!ok){b.classList.add('bad','shake');b.querySelector('.why').classList.remove('hide')}
+    if(ok){sOk();mood('happy','Richtig!')}else{sBad();mood('sad','Knapp daneben. Lies kurz nach, warum.')}
+    done(ok?1:0,1)}})};
+
+R.sort=(s,el,done)=>{
+  let sel=null,left=s.items.length;const miss=new Set();const order=shuffle(s.items.map((_,i)=>i));
+  el.innerHTML=`<p class="q">${s.q}</p><div class="pool">${order.map(i=>`<button class="chip" data-i="${i}">${s.items[i][0]}</button>`).join('')}</div><div class="lanes">${s.buckets.map(b=>`<button class="lane" data-b="${b.id}"><b>${b.sg?sign(b.sg[0],b.sg[1]):''}${b.label}</b><small>${b.sub}</small><span class="in"></span></button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  const fb=el.querySelector('.fb');const say=(c,h)=>{fb.className='fb show '+c;fb.innerHTML=h};
+  el.querySelectorAll('.pool .chip').forEach(c=>{c.onclick=e=>{e.stopPropagation();if(c.classList.contains('done'))return;el.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel=+c.dataset.i}});
+  el.querySelectorAll('.lane').forEach(l=>{l.onclick=()=>{
+    if(sel===null){say('','Tippe zuerst oben eine Karte an.');return}
+    const it=s.items[sel],chip=el.querySelector(`.chip[data-i="${sel}"]`);
+    if(it[1]===l.dataset.b){sOk();chip.classList.remove('sel');chip.classList.add('done');chip.tabIndex=-1;l.querySelector('.in').appendChild(chip);say('ok','<b>Richtig.</b> '+it[2]);sel=null;left--;
+      if(left===0){const ok=s.items.length-miss.size;mood(ok===s.items.length?'wow':'happy',ok===s.items.length?'Fehlerfrei! Stark.':`Geschafft. ${ok} von ${s.items.length} beim ersten Versuch.`);done(ok,s.items.length)}}
+    else{sBad();miss.add(sel);chip.classList.remove('shake');void chip.offsetWidth;chip.classList.add('shake');say('bad','<b>Nicht ganz.</b> Denk noch mal nach und versuch eine andere Spur.')}}})};
+
+R.order=(s,el,done)=>{
+  let n=0,miss=0;const cols=['#1d4ed8','#5b84ff','#ffc93c','#d62828'];const order=shuffle(s.items.map((_,i)=>i));
+  el.innerHTML=`<p class="q">${s.q}</p><div class="onion"><svg viewBox="0 0 220 220" aria-hidden="true">${[104,78,52,26].map((r,i)=>`<circle data-r="${i}" cx="110" cy="110" r="${r}" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>`).join('')}</svg><ol>${s.items.map((it,i)=>`<li data-l="${i}"><b>?</b><small class="hide">${it[1]}</small></li>`).join('')}</ol></div><div class="pool">${order.map(i=>`<button class="chip" data-i="${i}">${s.items[i][0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  const fb=el.querySelector('.fb');
+  el.querySelectorAll('.pool .chip').forEach(c=>{c.onclick=()=>{const i=+c.dataset.i;
+    if(i===n){sOk();c.remove();const ring=el.querySelector(`[data-r="${i}"]`);ring.setAttribute('fill',cols[i]);ring.setAttribute('stroke','var(--bg)');const li=el.querySelector(`[data-l="${i}"]`);li.classList.add('on');li.querySelector('b').textContent=s.items[i][0];li.querySelector('small').classList.remove('hide');n++;fb.className='fb show ok';fb.innerHTML='<b>Richtig.</b> '+s.items[i][1];
+      if(n===s.items.length){mood('happy','Die Zwiebel steht! Diese vier Begriffe begegnen dir überall.');done(Math.max(0,4-miss),4)}}
+    else{sBad();miss++;c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');fb.className='fb show bad';fb.innerHTML=n===0?'<b>Nicht ganz.</b> Fang mit dem größten, allgemeinsten Begriff an.':'<b>Nicht ganz.</b> Welcher Begriff ist ein Teilgebiet von „'+s.items[n-1][0]+'“?'}}})};
+
+const WD={gewonnen:'gewonnen',gratis:'gratis',klicken:'klicken',meeting:'Meeting',protokoll:'Protokoll',kostenlos:'kostenlos',sonderangebot:'Sonderangebot',heute:'heute',rechnung:'Rechnung',frage:'Frage',gewinn:'Gewinn',agenda:'Agenda',workshop:'Workshop',kredit:'Kredit',termin:'Termin'};
+const TRAIN=[['Sie haben GEWONNEN! Gratis-Smartphone, jetzt klicken','s',['gewonnen','gratis','klicken']],['Protokoll vom Meeting am Dienstag','h',['meeting','protokoll']],['Kostenlos: Ihr Sonderangebot endet heute','s',['kostenlos','sonderangebot','heute']],['Kurze Frage zur Rechnung 2024-118','h',['rechnung','frage']],['Gewinn sichern, heute gratis!','s',['gewinn','heute','gratis']],['Agenda für den Workshop am Freitag','h',['agenda','workshop']],['Sonderangebot: Kredit ohne Prüfung, hier klicken','s',['sonderangebot','klicken','kredit']],['Frage zum Meeting-Termin','h',['frage','meeting','termin']]];
+const TEST=[['Gratis-Gutschein, nur heute, jetzt klicken!','s',['gratis','heute','klicken']],['Termin für den Workshop bestätigt','h',['termin','workshop']],['Ihr Gewinn wartet: exklusives Sonderangebot','s',['gewinn','sonderangebot']],['Rechnung und Protokoll im Anhang','h',['rechnung','protokoll']]];
+R.spam=(s,el,done)=>{
+  const lab=TRAIN.map(()=>null);let first=true;
+  el.innerHTML=`<p class="q">Markiere die acht Trainings-Mails. Daraus lernt dein Filter, welche Wörter typisch für Spam sind.</p><div class="two"><div>${TRAIN.map((m,i)=>`<div class="mail"><span class="s">${m[0]}</span><span class="seg" role="group" aria-label="Label für Mail ${i+1}"><button data-i="${i}" data-v="s" class="sp" aria-pressed="false">Spam</button><button data-i="${i}" data-v="h" class="hm" aria-pressed="false">Kein Spam</button></span></div>`).join('')}</div><div><h3>Was dein Modell gelernt hat</h3><p class="note">Rot spricht für Spam, Blau dagegen. Je größer die Zahl, desto stärker das Gewicht.</p><div class="feat" id="feat"></div><div class="next"><button class="btn" id="test" disabled>Modell testen</button></div><div id="tres"></div></div></div>`;
+  const wts=()=>{const w={};TRAIN.forEach((m,i)=>{if(!lab[i])return;for(const f of m[2])w[f]=(w[f]||0)+(lab[i]==='s'?1:-1)});return w};
+  const draw=()=>{const w=wts(),k=Object.keys(w).filter(x=>w[x]!==0).sort((a,b)=>w[b]-w[a]);
+    el.querySelector('#feat').innerHTML=k.length?k.map(x=>`<span class="${w[x]>0?'p':'n'}">${WD[x]} ${w[x]>0?'+':'−'}${Math.abs(w[x])}</span>`).join(''):'<span class="note">Noch nichts. Markiere zuerst ein paar Mails.</span>';
+    el.querySelector('#test').disabled=lab.some(x=>!x)};
+  el.querySelectorAll('.seg button').forEach(b=>{b.onclick=()=>{const i=+b.dataset.i;lab[i]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});sTick();draw()}});
+  el.querySelector('#test').onclick=()=>{const w=wts();let ok=0;
+    const rows=TEST.map(m=>{const sc=m[2].reduce((a,f)=>a+(w[f]||0),0),p=sc>0?'s':sc<0?'h':'?',r=p===m[1];if(r)ok++;
+      return `<div class="res ${r?'ok':'bad'}"><span>${m[0]}<br><small class="note">Punktzahl ${sc>0?'+':''}${sc}: ${p==='s'?'Spam':p==='h'?'kein Spam':'unsicher'}</small></span><span class="tag">${r?'✓ richtig':'✗ falsch'}</span></div>`}).join('');
+    const clean=lab.every((l,i)=>l===TRAIN[i][1]);
+    const msg=ok===4?(clean?'<b>4 von 4!</b> Dein Filter erkennt Mails, die er nie gesehen hat. So funktioniert überwachtes Lernen: Beispiele mit Label rein, Muster raus.<br><br>Probier ruhig aus, was passiert, wenn du eine Gewinn-Mail als „Kein Spam“ markierst und erneut testest.':'<b>4 von 4</b>, obwohl ein paar Labels nicht stimmen. Glück gehabt: Die übrigen Muster waren stark genug.')
+      :`<b>${ok} von 4.</b> Dein Modell hat gelernt, was du ihm gezeigt hast, auch die Fehler. Das ist <b>Garbage in, garbage out</b>: Falsche Trainingsdaten ergeben ein falsches Modell. Ändere die Labels und teste erneut.`;
+    el.querySelector('#tres').innerHTML=`<h3 style="margin-top:18px">Test mit neuen Mails</h3>${rows}<div class="fb show ${ok===4?'ok':'bad'}">${msg}</div>`;
+    if(ok===4){sOk();mood('wow','Dein erstes Machine-Learning-Modell!')}else{sBad();mood('sad','Das Modell ist nur so gut wie seine Daten.')}
+    if(first){first=false;done(ok,4)}};
+  draw()};
+
+const NW=[{c:'Es wird heute Nachmittag',o:[['regnen',46],['sonnig',24],['kälter',17],['tanzen',.4]],n:'Wetter-Texte enden oft mit „regnen“. Das Modell hat dieses Muster tausendfach gesehen.'},
+{c:'Kannst du mich bitte kurz',o:[['zurückrufen',52],['anrufen',31],['informieren',12],['backen',.1]],n:'Typische Bürosprache. „Backen“ ist grammatisch möglich, aber extrem unwahrscheinlich.'},
+{c:'Die Hauptstadt von Australien ist',o:[['Canberra',55],['Sydney',30],['Melbourne',11],['Wien',.2]],n:'Sydney taucht in Texten viel häufiger auf als Canberra und bekommt deshalb eine hohe Wahrscheinlichkeit, obwohl es falsch ist. <b>Wahrscheinlich ist nicht dasselbe wie wahr.</b> Genau hier entstehen Halluzinationen.'}];
+const TEMP=[['regnen',46],['sonnig',24],['kälter',17],['schneien',6],['aufklaren',5],['gewittern',1.6],['tanzen',.4]];
+R.next=(s,el,done)=>{let r=0,ok=0;
+  const temp=()=>{const d=document.createElement('div');d.className='temp';
+    d.innerHTML=`<h3>Der Kreativitäts-Regler</h3><p>Viele KI-Tools haben eine <b>Temperatur</b>. Niedrig: Das Modell nimmt fast immer das wahrscheinlichste Wort. Hoch: Es wählt öfter Überraschendes. Deshalb gibt dieselbe Frage manchmal unterschiedliche Antworten. Probier es aus!</p><label for="tp"><b>Temperatur: <span id="tv">0,7</span></b></label><input id="tp" type="range" min="0" max="2" step="0.1" value="0.7"><button class="btn g s" id="gen" style="margin-top:8px">5× generieren</button><ul id="gl"></ul>`;
+    el.querySelector('#bars').after(d);
+    const tp=d.querySelector('#tp');
+    const gen=()=>{const T=+tp.value,out=[];for(let k=0;k<5;k++){let w=TEMP[0][0];if(T>=.05){const ws=TEMP.map(o=>Math.pow(o[1],1/T)),sum=ws.reduce((a,b)=>a+b,0);let x=Math.random()*sum;for(let i=0;i<ws.length;i++){x-=ws[i];if(x<=0){w=TEMP[i][0];break}}}out.push(w)}
+      d.querySelector('#gl').innerHTML=out.map(w=>`<li>Es wird heute Nachmittag <b>${w}</b>.</li>`).join('');sTick()};
+    tp.oninput=()=>{d.querySelector('#tv').textContent=de(tp.value)};d.querySelector('#gen').onclick=gen;gen()};
+  const round=()=>{const q=NW[r],opts=shuffle(q.o);
+    el.innerHTML=`<p class="q">Runde ${r+1} von 3: Welches Wort hält das Modell für am wahrscheinlichsten?</p><div class="ctx">${q.c} <u>?</u></div><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))">${opts.map(o=>`<button class="opt" data-w="${o[0]}" style="text-align:center;font-weight:700">${o[0]}</button>`).join('')}</div><div id="bars" style="margin-top:16px"></div><div class="next" id="nr"></div>`;
+    el.querySelectorAll('.opt').forEach(b=>{b.onclick=()=>{const hit=b.dataset.w===q.o[0][0];if(hit)ok++;
+      el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.w===q.o[0][0])x.classList.add('ok')});if(!hit)b.classList.add('bad');
+      if(hit){sOk();mood('happy','Du denkst wie ein Sprachmodell!')}else{sBad();mood('wow','Das Modell sieht das anders.')}
+      el.querySelector('.ctx u').textContent=q.o[0][0];
+      const rest=Math.round((100-q.o.reduce((a,o)=>a+o[1],0))*10)/10;
+      const bars=el.querySelector('#bars');bars.innerHTML=q.o.map((o,i)=>`<div class="prob ${i===0?'best':''}"><span>${o[0]}</span><span class="t" style="background:var(--card)"><i></i></span><span>${de(o[1])} %</span></div>`).join('')+`<p class="note">Alle übrigen Wörter zusammen: ${de(rest)} %. Die Zahlen sind zur Veranschaulichung ausgedacht.</p><div class="fb show">${q.n}</div>`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>bars.querySelectorAll('.t i').forEach((x,i)=>{x.style.width=(q.o[i][1]/q.o[0][1]*100)+'%'})));
+      const nx=el.querySelector('#nr');
+      if(r<2){nx.innerHTML='<button class="btn">Nächste Runde</button>';nx.firstChild.onclick=()=>{r++;round()}}
+      else{nx.remove();temp();done(ok,3)}}})};
+  round()};
+
+const HAL=[['Homeoffice ist seit der Pandemie in vielen Büros fester Teil des Arbeitsalltags.',0],
+['Eine Studie der Universität Heidelberg (Krause & Lindner 2019, S. 214) belegt eine Produktivitätssteigerung von exakt 47,3 %.',1,'Warnsignale: übergenaue Zahl, Autorennamen, Seitenzahl. Solche Quellen erfindet KI gern, weil sie seriös klingen. Immer im Original suchen.'],
+['Viele Beschäftigte schätzen vor allem den wegfallenden Arbeitsweg.',0],
+['Das Bundesarbeitsgericht hat 2021 ein allgemeines Recht auf Homeoffice für alle Beschäftigten festgestellt (Az. 9 AZR 512/21).',1,'Ein allgemeines Recht auf Homeoffice hat das Gericht nie festgestellt. Ein Aktenzeichen wirkt seriös, ist aber leicht erfunden: nachschlagen!'],
+['Wie gut Homeoffice funktioniert, hängt stark von Tätigkeit, Ausstattung und Absprachen im Team ab.',0],
+['Die Weltgesundheitsorganisation empfiehlt offiziell höchstens drei Homeoffice-Tage pro Woche.',1,'Eine solche WHO-Empfehlung gibt es nicht. Klingt nach Autorität, ist aber erfunden.'],
+['Auch zu Hause gelten die Datenschutzregeln des Unternehmens.',0]];
+R.hallu=(s,el,done)=>{const mk=new Set();let lock=false;
+  el.innerHTML=`<div class="chat"><div class="pr"><b>Prompt:</b> Fasse kurz zusammen, was über Homeoffice und Produktivität bekannt ist.</div><div><b>KI-Antwort:</b><br>${HAL.map((h,i)=>`<button class="sent" data-i="${i}" aria-pressed="false">${h[0]}</button> `).join('')}</div></div><p class="note" style="margin-top:8px">Markiert: <span id="mc">0</span> Sätze. Gesucht: 3 Erfindungen.</p><div class="next"><button class="btn" id="chk">Prüfen</button></div><div class="whys"></div>`;
+  el.querySelectorAll('.sent').forEach(b=>{b.onclick=()=>{if(lock)return;const i=+b.dataset.i;if(mk.has(i))mk.delete(i);else mk.add(i);b.classList.toggle('mk',mk.has(i));b.setAttribute('aria-pressed',String(mk.has(i)));sTick();el.querySelector('#mc').textContent=mk.size}});
+  el.querySelector('#chk').onclick=()=>{if(!mk.size){el.querySelector('.whys').innerHTML='<div>Tippe erst die Sätze an, die dir verdächtig vorkommen.</div>';return}
+    lock=true;el.querySelector('#chk').disabled=true;let found=0,fa=0;
+    el.querySelectorAll('.sent').forEach(b=>{const i=+b.dataset.i,f=HAL[i][1];b.classList.remove('mk');if(f&&mk.has(i)){found++;b.classList.add('f')}else if(f)b.classList.add('miss');else if(mk.has(i)){fa++;b.classList.add('fp')}});
+    const sc=Math.max(0,found-fa);
+    el.querySelector('.whys').innerHTML=`<div class="fb show ${sc===3?'ok':'bad'}"><b>${found} von 3 Erfindungen entlarvt${fa?`, ${fa} korrekte Aussage${fa>1?'n':''} zu Unrecht verdächtigt`:''}.</b> Rot umrandet: erfunden und gefunden. Rot gestrichelt: erfunden, aber übersehen.</div>`+HAL.filter(h=>h[1]).map(h=>`<div><b>„${h[0].slice(0,50)}…“</b><br>${h[2]}</div>`).join('');
+    if(sc===3){sOk();mood('wow','Meisterdetektiv!')}else{sBad();mood('happy','Merke: Halluzinationen verstecken sich zwischen echten Fakten.')}
+    done(sc,3)}};
+
+const RED=[['Sehr geehrte Damen und Herren, mein Name ist',0],['Sabine Krüger',1,'NAME'],[', Kundennummer',0],['KD-482913',1,'KUNDENNR.'],['. Seit drei Wochen funktioniert mein',0],['Router',2],['nicht, obwohl der Techniker schon zweimal da war. Ich wohne in der',0],['Lindenstraße 14, 50667 Köln',1,'ADRESSE'],['. Rufen Sie mich bitte unter',0],['0221 555 0192',1,'TELEFON'],['an oder schreiben Sie an',0],['s.krueger@beispiel.de',1,'E-MAIL'],['. Ich bin sehr',0],['verärgert',2],['und erwarte eine',0],['schnelle Lösung',2],['.',0]];
+R.redact=(s,el,done)=>{const mk=new Set();let lock=false;const NP=RED.filter(r=>r[1]===1).length;
+  el.innerHTML=`<p class="q">Tippe alle persönlichen Angaben an, um sie zu schwärzen. Alles, was die KI für eine gute Antwort braucht, bleibt stehen.</p><div class="red">${RED.map((r,i)=>r[1]?`<button data-i="${i}" aria-pressed="false">${r[0]}</button>`:`<span>${r[0]}</span>`).join(' ')}</div><p class="note" style="margin-top:8px">Geschwärzt: <span id="rc">0</span></p><div class="next"><button class="btn" id="rk">Fertig, prüfen</button></div><div class="whys"></div>`;
+  el.querySelectorAll('.red button').forEach(b=>{b.onclick=()=>{if(lock)return;const i=+b.dataset.i;if(mk.has(i))mk.delete(i);else mk.add(i);b.classList.toggle('bk',mk.has(i));b.setAttribute('aria-pressed',String(mk.has(i)));sTick();el.querySelector('#rc').textContent=mk.size}});
+  el.querySelector('#rk').onclick=()=>{lock=true;el.querySelector('#rk').disabled=true;let f=0,fp=0;
+    el.querySelectorAll('.red button').forEach(b=>{const i=+b.dataset.i,r=RED[i];b.classList.remove('bk');if(r[1]===1&&mk.has(i)){f++;b.classList.add('ok2')}else if(r[1]===1)b.classList.add('ms');else if(mk.has(i)){fp++;b.classList.add('fp')}});
+    const sc=Math.max(0,f-fp),clean=RED.map(r=>r[1]===1?`[${r[2]}]`:r[0]).join(' ').replace(/ ([.,])/g,'$1');
+    el.querySelector('.whys').innerHTML=`<div class="fb show ${sc===NP?'ok':'bad'}"><b>${f} von ${NP} persönlichen Angaben gefunden${fp?`, ${fp}× unnötig geschwärzt`:''}.</b> ${f<NP?'Gestrichelt rot: übersehene Angaben. ':''}${fp?'Grau gestrichelt: Das ist keine persönliche Angabe und hilft der KI beim Antworten. ':''}</div><div><b>So darf der Text in einen öffentlichen Chatbot:</b><br>${clean}</div>`;
+    if(sc===NP){sOk();mood('wow','Sauber anonymisiert! Die KI kann trotzdem eine gute Antwort entwerfen.')}else{sBad();mood('happy','Fast. Name, Kundennummer, Adresse, Telefon und E-Mail sind persönliche Daten.')}
+    done(sc,NP)}};
+
+const PB=[['rolle','Rolle','Du bist Teamleiterin im Vertrieb und organisierst interne Weiterbildungen.',1],['kontext','Kontext','Es geht um den Workshop „KI im Arbeitsalltag“ am Donnerstag, 14. Januar, 9 bis 12 Uhr in Raum 3.',1],['ziel','Zielgruppe','Die Einladung geht an 12 Kolleginnen und Kollegen ohne KI-Vorkenntnisse.',1],['format','Format','Maximal 120 Wörter: Betreffzeile und drei Stichpunkte zur Agenda.',1],['ton','Tonalität','Locker und motivierend, per du.',1],['bitte','Füllsatz','Bitte gib dir ganz viel Mühe, das ist super wichtig!!!',0],['perfekt','Füllsatz','Mach es einfach perfekt.',0]];
+R.prompt=(s,el,done)=>{const on=new Set();let fin=false;
+  el.innerHTML=`<p class="q">Aufgabe: Die KI soll eine Einladung zu einem Workshop schreiben. Ergänze den Prompt um Bausteine.</p><div class="pbo"><h3 style="font-size:22px;margin-bottom:6px">Antwort der KI</h3><div class="out" id="po"></div></div><div class="meter"><span>Qualität</span><span class="t"><i id="mi"></i></span><span id="mv">20 %</span></div><p class="note" id="mh"></p><div class="blocks">${PB.map(b=>`<button class="blk" data-k="${b[0]}" aria-pressed="false"><b>${b[1]}</b>${b[2]}</button>`).join('')}</div><h3 style="font-size:22px;margin-bottom:6px">Dein Prompt</h3><div class="ptext" id="pt"></div><div class="next"><button class="btn" id="pf">Prompt ist fertig</button></div><div class="fb" id="pfb"></div>`;
+  const h=k=>on.has(k);
+  const draw=()=>{el.querySelector('#pt').textContent=['Schreib eine Einladung zu unserem Workshop.',...PB.filter(b=>on.has(b[0])).map(b=>b[2])].join('\n');
+    const g=PB.filter(b=>b[3]&&on.has(b[0])).length,q=20+g*16,mi=el.querySelector('#mi');mi.style.width=q+'%';mi.style.background=q>=90?'var(--ok)':q>=60?'var(--yel)':'var(--red)';el.querySelector('#mv').textContent=q+' %';
+    el.querySelector('#mh').textContent=(h('bitte')||h('perfekt'))?'Füllsätze verändern die Antwort nicht: Druck und Floskeln ersetzen keine klaren Angaben.':g<5?`Noch ${5-g} Baustein${5-g>1?'e':''} aus der Checkliste fehlen.`:'Alle Checklisten-Bausteine sind drin!';
+    const T=h('ton'),subj=h('format')?`<p><b>Betreff:</b> ${T?'Lust auf KI? Komm zu unserem Workshop!':'Einladung zum Workshop „KI im Arbeitsalltag“'}</p>`:'';
+    const main=h('kontext')?(T?'am Donnerstag, 14. Januar, probieren wir von 9 bis 12 Uhr in Raum 3 gemeinsam aus, wie KI uns im Alltag Arbeit abnimmt.':'hiermit lade ich Sie zum Workshop „KI im Arbeitsalltag“ am Donnerstag, 14. Januar, von 9 bis 12 Uhr in Raum 3 ein.'):(T?'bald gibt es einen Workshop, schaut doch mal vorbei.':'hiermit möchte ich Sie zu einer Veranstaltung einladen. Weitere Informationen folgen in Kürze. Die Veranstaltung wird sicherlich interessant und informativ. Wir freuen uns auf eine rege Teilnahme.');
+    const aud=h('ziel')?(T?' Ihr braucht keinerlei Vorwissen, wir starten ganz von vorn.':' Vorkenntnisse sind nicht erforderlich.'):'';
+    const ag=h('format')?'<ul><li>Was KI kann und was nicht</li><li>Live: die ersten eigenen Prompts</li><li>Eure Aufgaben, eure Ideen</li></ul>':h('kontext')?'<p>Im Rahmen des Workshops werden verschiedene Themen rund um künstliche Intelligenz behandelt, unter anderem Grundlagen, Anwendungsbeispiele, Chancen und Risiken sowie Fragen der Teilnehmenden.</p>':'';
+    const cl=h('rolle')?(T?'Ich freu mich auf euch!<br>Eure Teamleitung Vertrieb':'Mit freundlichen Grüßen<br>Teamleitung Vertrieb'):'Mit freundlichen Grüßen<br>[Ihr Name]';
+    el.querySelector('#po').innerHTML=`${subj}<p>${T?'Hallo zusammen,':'Sehr geehrte Damen und Herren,'}</p><p>${main}${aud}</p>${ag}<p style="margin:0">${cl}</p>`};
+  el.querySelectorAll('.blk').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;if(on.has(k))on.delete(k);else on.add(k);b.classList.toggle('on',on.has(k));b.setAttribute('aria-pressed',String(on.has(k)));sTick();draw()}});
+  el.querySelector('#pf').onclick=()=>{const g=PB.filter(b=>b[3]&&on.has(b[0])).length,fb=el.querySelector('#pfb');
+    if(g<5){sBad();fb.className='fb show bad';fb.innerHTML=`<b>Noch nicht ganz.</b> Es fehlen ${5-g} Bausteine aus der Checkliste: Rolle, Kontext, Zielgruppe, Format, Tonalität.`;mood('sad','Da geht noch was!');if(!fin){fin=true;done(g,5)}return}
+    sOk();fb.className='fb show ok';fb.innerHTML='<b>Top!</b> Vergleich den Anfang mit dem Ende: gleiche KI, gleiche Aufgabe. Mit Rolle, Kontext, Zielgruppe, Format und Tonalität wird aus Floskeln eine Einladung, die man direkt verschicken kann.';mood('wow','Das ist Prompt Engineering!');if(!fin){fin=true;done(5,5)}};
+  draw()};
+
+/* ================= views ================= */
+const view=$('#view');
+let cur=null;
+const total=()=>Object.values(st.done).reduce((a,d)=>a+(d.pts||0),0)+(st.exam&&st.exam.passed?st.exam.score*10:0);
+const ndone=()=>STATIONS.filter(s=>st.done[s.id]).length;
+const updPts=()=>{$('#pts').textContent=total()};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const nterms=()=>STATIONS.reduce((a,s)=>a+(st.done[s.id]?s.terms.length:0),0),allterms=STATIONS.reduce((a,s)=>a+s.terms.length,0);
+
+function home(){
+  const nd=ndone(),nx=STATIONS.find(s=>!st.done[s.id]);
+  view.innerHTML=`<section class="hero band"><div class="wrap"><div><h1>Mach deinen KI-Führerschein</h1><p>Neun Fahrstunden, eine Theorieprüfung. Du lernst, wie KI funktioniert, wo sie danebenliegt und wie du sie sicher einsetzt, mit vielen Experimenten zum Selbermachen. Dauer: etwa 45 Minuten, jederzeit unterbrechbar.</p>
+  <div class="prog"><span class="bar"><i style="width:${nd/NS*100}%"></i></span><b>${nd} von ${NS} Fahrstunden · ${nterms()} von ${allterms} Lexikon-Begriffen</b></div>
+  <div class="next">${nx?`<a class="btn y" href="#station-${nx.id}">${nd?'Weiter mit':'Los geht’s:'} ${nx.title}</a>`:`<a class="btn y" href="#pruefung">${st.exam&&st.exam.passed?'Führerschein ansehen':'Zur Theorieprüfung'}</a>`}</div></div>${kai(nd===NS?'wow':'happy')}</div></section>
+  <section class="mapband"><div class="map" id="map"><svg aria-hidden="true"></svg></div>
+  <div class="maprow"><span>Tipp: Du kannst jede Fahrstunde jederzeit wiederholen und deine Sterne verbessern.</span><span class="confirm" id="rst"><button class="btn g s" id="rb">Fortschritt zurücksetzen</button></span></div></section>`;
+  const map=$('#map');
+  const nodes=[...STATIONS.map(s=>({h:'#station-'+s.id,t:s.title,sub:'Fahrstunde '+s.id,sg:s.sign,d:st.done[s.id]})),{h:'#pruefung',t:'Theorieprüfung',sub:nd===NS?'Bereit!':'nach allen Fahrstunden',sg:['ziel',''],lock:nd<NS,d:st.exam&&st.exam.passed?{stars:3}:null}];
+  const ci0=nodes.findIndex(n=>!n.d),curI=ci0<0?nodes.length-1:ci0;
+  let anim=drive;drive=null;const g=GEN;
+  const draw=()=>{const Wd=map.clientWidth;if(!Wd)return;const cols=Wd>=980?5:Wd>=640?4:Wd>=430?3:2,rows=Math.ceil(nodes.length/cols),padX=Math.min(110,Math.max(66,Wd*.12)),rowH=Wd<640?196:182,top=92,H=top+(rows-1)*rowH+130;
+    map.style.height=H+'px';
+    const P=nodes.map((n,i)=>{const r=Math.floor(i/cols),c=i%cols,cc=r%2?cols-1-c:c;return[padX+cc*(Wd-2*padX)/(cols-1),top+r*rowH]});
+    const segs=[`M -40 ${P[0][1]} L ${P[0][0]} ${P[0][1]}`];
+    for(let i=1;i<P.length;i++){const[x0,y0]=P[i-1],[x1,y1]=P[i];if(y0===y1)segs.push(` L ${x1} ${y1}`);else{const sd=x0>Wd/2?1:-1,k=Math.min(rowH*.72,padX*1.5);segs.push(` C ${x0+sd*k} ${y0} ${x1+sd*k} ${y1} ${x1} ${y1}`)}}
+    const d=segs.join('');
+    const svg=map.querySelector('svg');svg.innerHTML=`<path id="rp" d="${d}" fill="none"/>`;
+    const rp=svg.querySelector('#rp'),tot=rp.getTotalLength();
+    const lens=P.map((_,i)=>{const t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',segs.slice(0,i+1).join(''));svg.appendChild(t);const l=t.getTotalLength();t.remove();return l});
+    const samples=[];for(let l=0;l<=tot;l+=14){const p=rp.getPointAtLength(l);samples.push([p.x,p.y])}
+    const lw=Math.min(176,(Wd-2*padX)/(cols-1)-12,2*padX-10);
+    const boxes=P.map(([x,y])=>[x-lw/2-6,y-38,x+lw/2+6,y+100]);
+    const R=rng(42+cols);let sc='';
+    for(let y=14;y<H-6;y+=44)for(let x=8;x<Wd;x+=44){const px=x+(R()-.5)*30,py=y+(R()-.5)*30,ty=R(),sz=8+R()*9;
+      if(samples.some(([sx,sy])=>(sx-px)**2+(sy-py)**2<(36+sz)**2))continue;if(boxes.some(b=>px>b[0]-sz&&px<b[2]+sz&&py>b[1]-sz&&py<b[3]+sz))continue;if(R()<.35)continue;
+      if(ty<.62)sc+=`<g transform="translate(${px.toFixed(0)} ${py.toFixed(0)})"><ellipse cx="4" cy="5" rx="${sz}" ry="${sz*.8}" fill="rgba(0,0,0,.13)"/><circle r="${sz.toFixed(1)}" fill="var(--tree1)"/><circle cx="${-sz*.3}" cy="${-sz*.3}" r="${(sz*.55).toFixed(1)}" fill="var(--tree2)"/></g>`;
+      else if(ty<.76)sc+=`<g transform="translate(${px.toFixed(0)} ${py.toFixed(0)})" fill="var(--tree2)"><circle r="5"/><circle cx="7" cy="2" r="4"/><circle cx="3" cy="-5" r="4"/></g>`;
+      else if(ty<.86)sc+=`<g transform="translate(${px.toFixed(0)} ${py.toFixed(0)})"><circle r="2.5" fill="#fff"/><circle cx="8" cy="4" r="2.5" fill="#ffc93c"/><circle cx="-6" cy="6" r="2.5" fill="#ff8fa3"/></g>`;
+      else if(ty<.95)sc+=`<g transform="translate(${px.toFixed(0)} ${py.toFixed(0)}) rotate(${(R()*30-15).toFixed(0)})"><rect x="-13" y="-9" width="30" height="22" fill="rgba(0,0,0,.15)"/><rect x="-15" y="-12" width="30" height="22" fill="#c9442e"/><path d="M-15 -1h30" stroke="#8f2a1c" stroke-width="2"/><rect x="-15" y="-12" width="30" height="11" fill="#e0573f"/></g>`;
+      else sc+=`<g transform="translate(${px.toFixed(0)} ${py.toFixed(0)})"><ellipse rx="${sz*1.6}" ry="${sz}" fill="#5aa9e6"/><ellipse cx="-3" cy="-2" rx="${sz*.7}" ry="${sz*.35}" fill="#9fd0ff"/></g>`}
+    svg.innerHTML=`<path d="M0 0H${Wd}V${H}H0z" fill="url(#fp)"/><defs><pattern id="fp" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="var(--field2)"/></pattern></defs>${sc}<path d="${d}" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"/><path d="${d}" fill="none" stroke="#8c93a3" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><path id="road" d="${d}" fill="none" stroke="var(--road)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 14" opacity=".8"/><g id="car">${car()}</g>`;
+    const road=svg.querySelector('#road'),carG=svg.querySelector('#car');
+    const place=l=>{l=Math.max(0,Math.min(tot,l));const p=road.getPointAtLength(l),q=road.getPointAtLength(Math.min(tot,l+2)),p0=road.getPointAtLength(Math.max(0,l-2)),a=Math.atan2(q.y-p0.y,q.x-p0.x)*180/Math.PI;carG.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(1)}) translate(-54 0)`)};
+    map.querySelectorAll('.node').forEach(x=>x.remove());
+    nodes.forEach((n,i)=>{const b=document.createElement(n.lock?'span':'a');b.className='node'+(n.lock?' lock':'');if(n.lock)b.setAttribute('aria-disabled','true');else b.href=n.h;b.style.left=P[i][0]+'px';b.style.top=P[i][1]+'px';
+      b.innerHTML=`${sign(n.sg[0],n.sg[1])}<span class="lb" style="max-width:${lw}px"><b>${n.t}</b><small>${n.sub}</small>${n.d?`<span class="stars" aria-label="${n.d.stars} von 3 Sternen">${stars(n.d.stars)}</span>`:''}</span>`;map.appendChild(b)});
+    if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const a0=lens[anim[0]],a1=lens[Math.min(anim[1],lens.length-1)];anim=null;const t0=performance.now(),dur=1800;
+      const tick=t=>{if(g!==GEN)return;const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;place(a0+(a1-a0)*e);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+    else{anim=null;place(lens[curI])}};
+  observe(map,draw);
+  $('#rb').onclick=()=>{$('#rst').innerHTML='<span>Wirklich alles löschen?</span><button class="btn s" id="ry" style="background:var(--red)">Ja, zurücksetzen</button><button class="btn g s" id="rn">Abbrechen</button>';
+    $('#ry').onclick=()=>{st.done={};st.exam=null;st.name='';save();updPts();route()};$('#rn').onclick=route};
+}
+
+function lessonShell(h,sub,sg,dots){
+  view.innerHTML=`<section class="lhead band"><div class="wrap">${sign(sg[0],sg[1])}<span class="k">${sub}</span><h2>${h}</h2>${dots?`<div class="dots">${dots}</div>`:''}</div><div class="strip"></div></section>
+  <section class="band"><div class="lesson"><div class="coach" id="coach"><span class="kslot">${kai('happy')}</span><div class="bub" aria-live="polite"></div></div><div class="stage" id="stage"></div></div></section>`}
+
+function station(id){const S=STATIONS.find(s=>s.id===id);if(!S)return home();cur={S,i:0,ok:0,tot:0};step()}
+function step(){
+  cleanup();const{S,i}=cur,s=S.steps[i];
+  lessonShell(S.title,`Fahrstunde ${S.id} von ${NS} · Schritt ${i+1} von ${S.steps.length}`,S.sign,S.steps.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join(''));
+  mood('happy',s.say||'');
+  const stage=$('#stage');stage.innerHTML='<div class="step"></div><div class="next"></div>';
+  const nx=stage.querySelector('.next');
+  R[s.t](s,stage.querySelector('.step'),(ok,tot)=>{cur.ok+=ok;cur.tot+=tot;
+    const last=i===S.steps.length-1;nx.innerHTML=`<button class="btn">${last?'Fahrstunde abschließen':'Weiter'}</button>`;nx.firstChild.onclick=()=>{if(last)finish();else{cur.i++;step();scrollTo(0,0)}}})}
+function finish(){
+  cleanup();const{S,ok,tot}=cur,r=tot?ok/tot:1,sn=r>=.9?3:r>=.6?2:1,pts=ok*10+30,prev=st.done[S.id],first=!prev;
+  st.done[S.id]={stars:Math.max(sn,prev?prev.stars:0),pts:Math.max(pts,prev?prev.pts:0)};save();updPts();sWin();
+  const nx=STATIONS.find(s=>!st.done[s.id]);
+  if(first)drive=[S.id-1,nx?nx.id-1:NS];
+  lessonShell(S.title,`Fahrstunde ${S.id} von ${NS} · geschafft`,S.sign,S.steps.map(()=>'<i class="on"></i>').join(''));
+  mood(sn===3?'wow':'happy',sn===3?'Volle Punktzahl! Du bist ein Naturtalent.':'Fahrstunde bestanden! Weiter so.');
+  $('#stage').innerHTML=`<div class="bigstars" role="img" aria-label="${sn} von 3 Sternen">${stars(sn)}</div><h3 style="margin-top:12px">${ok} von ${tot} Punkten beim ersten Versuch</h3><p>Du bekommst ${pts} Punkte und die Plakette „${S.title}“.</p>
+  <div class="fact"><b>${S.fact[1]?'Wusstest du?':'Tipp'}</b><p style="margin:4px 0 0">${S.fact[0]}</p>${S.fact[1]?`<small>Quelle: ${S.fact[1]}</small>`:''}</div>
+  <h4 style="margin-top:18px">Neu in deinem Lexikon</h4><div class="newt">${S.terms.map(t=>`<span>${t[0]}</span>`).join('')}</div>
+  <div class="next">${nx?`<button class="btn" id="go">Zur Karte und weiter: ${nx.title}</button>`:`<button class="btn y" id="go">Zur Karte und zur Prüfung</button>`}<a class="btn g" href="#lexikon">Lexikon ansehen</a>${sn<3?'<button class="btn g" id="again">Nochmal versuchen</button>':''}</div>`;
+  $('#go').onclick=goHome;
+  const ag=$('#again');if(ag)ag.onclick=()=>{station(S.id);scrollTo(0,0)};
+  scrollTo(0,0)}
+
+function lexikon(){
+  const n=nterms();
+  view.innerHTML=`<section class="lhead band"><div class="wrap">${sign('info','A–Z')}<span class="k">${n} von ${allterms} Begriffen freigeschaltet</span><h2>Dein KI-Lexikon</h2></div><div class="strip"></div></section><section class="band"><div class="wrap"><div class="field"><label for="lq" class="sr">Begriff suchen</label><input id="lq" placeholder="Begriff suchen" autocomplete="off"></div><div id="lx"></div></div></section>`;
+  const draw=()=>{const q=$('#lq').value.trim().toLowerCase();$('#lx').innerHTML=STATIONS.map(s=>{const u=!!st.done[s.id],T=s.terms.filter(t=>!q||t[0].toLowerCase().includes(q)||(u&&t[1].toLowerCase().includes(q)));if(!T.length)return'';
+    return `<div class="lexh">${sign(s.sign[0],s.sign[1])}<h3 style="margin:0">${s.title}</h3></div><div class="lex">${T.map(t=>`<div class="${u?'':'lk'}"><b>${t[0]}</b><p>${u?t[1]:`Wird in Fahrstunde ${s.id} freigeschaltet.`}</p></div>`).join('')}</div>`}).join('')||'<p style="margin-top:16px">Kein Begriff gefunden.</p>'};
+  $('#lq').oninput=draw;draw()}
+
+function exam(){
+  if(st.exam&&st.exam.passed)return license();
+  const qs=shuffle(EXAM).slice(0,15);let k=0,ok=0;const wrong=[];const need=12;
+  const ask=()=>{const q=qs[k];
+    lessonShell('Theorieprüfung',`Frage ${k+1} von ${qs.length} · zum Bestehen brauchst du ${need} richtige`,['ziel',''],qs.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join(''));
+    mood('happy',k===0?'Jetzt gilt’s! 15 Fragen aus allen Fahrstunden. Ruhig bleiben, du hast das gelernt.':`Weiter geht’s. Bisher ${ok} richtig.`);
+    const stage=$('#stage');stage.innerHTML='<div class="step"></div><div class="next"></div>';
+    R.mc({q:q[0],opts:shuffle(q[1]).map(o=>[o[0],o[1],o[1]?q[2]:''])},stage.firstChild,o=>{ok+=o;if(!o)wrong.push(q);
+      const nx=stage.querySelector('.next');nx.innerHTML=`<button class="btn">${k<qs.length-1?'Nächste Frage':'Auswertung'}</button>`;nx.firstChild.onclick=()=>{k++;if(k<qs.length)ask();else result();scrollTo(0,0)}})};
+  const result=()=>{
+    if(ok>=need){st.exam={passed:true,score:ok,of:qs.length,date:new Date().toLocaleDateString('de-DE')};save();updPts();sWin();license();return}
+    lessonShell('Theorieprüfung','Leider nicht bestanden',['ziel',''],'');sBad();
+    mood('sad','Kopf hoch! Schau dir an, was noch hakt, und probier es gleich nochmal.');
+    $('#stage').innerHTML=`<h3>${ok} von ${qs.length} richtig</h3><p>Zum Bestehen brauchst du ${need} richtige Antworten. Das solltest du dir noch einmal ansehen:</p><div class="wrong">${wrong.map(q=>`<div><b>${q[0]}</b><br>Richtig: ${q[1].find(o=>o[1])[0]} ${q[2]}</div>`).join('')}</div><div class="next"><button class="btn" id="retry">Prüfung wiederholen</button><a class="btn g" href="#lexikon">Im Lexikon nachlesen</a><button class="btn g" id="tomap">Zur Karte</button></div>`;
+    $('#retry').onclick=()=>{exam();scrollTo(0,0)};$('#tomap').onclick=goHome};
+  ask()}
+function license(){
+  lessonShell('Bestanden!','Theorieprüfung · Dein KI-Führerschein',['ziel',''],'');
+  mood('wow','Herzlichen Glückwunsch! Ab jetzt fährst du sicher mit KI. Denk an die Verkehrsregeln: prüfen, schützen, präzise prompten.');
+  const e=st.exam;
+  $('#stage').innerHTML=`<div class="lic"><div class="lic-top">${sign('info','KI')}<div><b>KI-Führerschein</b><small>Klasse Einsteiger · Lernspiel</small></div></div>
+   <div class="lic-body"><div class="lic-photo">${kai('happy')}</div><dl><dt>Name</dt><dd id="ln">${esc(st.name||'Dein Name')}</dd><dt>Bestanden</dt><dd>${esc(e.date)}</dd><dt>Prüfung</dt><dd>${e.score} von ${e.of||15} richtig</dd><dt>Punkte</dt><dd>${total()}</dd></dl></div>
+   <div class="lic-st" aria-label="Plaketten aller Fahrstunden">${STATIONS.map(s=>sign(s.sign[0],s.sign[1])).join('')}</div><div class="lic-note">Kein amtliches Dokument, aber ein echter Lernerfolg.</div></div>
+   <div class="field"><label for="nm" class="sr">Dein Name</label><input id="nm" placeholder="Deinen Namen eintragen" value="${esc(st.name)}" maxlength="40" autocomplete="name"><button class="btn g" id="cp">Ergebnis kopieren</button></div><p class="note" id="cpm"></p>
+   <h3 style="margin-top:22px">Deine Verkehrsregeln für den KI-Alltag</h3><ol class="loop"><li><b>Prüfen</b>KI-Output nie blind übernehmen. Zahlen, Zitate und Quellen gegenchecken.</li><li><b>Schützen</b>Keine sensiblen Daten in öffentliche Tools. Im Zweifel anonymisieren oder das Firmen-Tool nutzen.</li><li><b>Präzise prompten</b>Rolle, Kontext, Zielgruppe, Format, Tonalität.</li><li><b>Mensch entscheidet</b>KI bereitet vor, du gibst frei und verantwortest.</li></ol>
+   <div class="next"><button class="btn g" id="tomap">Zur Karte</button><a class="btn g" href="#lexikon">Lexikon</a><button class="btn g" id="rex">Prüfung erneut ablegen</button></div>`;
+  $('#nm').oninput=ev=>{st.name=ev.target.value;$('#ln').textContent=st.name||'Dein Name';save()};
+  $('#cp').onclick=async()=>{const t=`Ich habe den KI-Führerschein bestanden: ${e.score} von ${e.of||15} Fragen richtig, ${total()} Punkte, alle ${NS} Fahrstunden absolviert.`;try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Kopiert!'}catch(x){$('#cpm').textContent=t}};
+  $('#tomap').onclick=goHome;
+  $('#rex').onclick=()=>{st.exam=null;save();updPts();exam();scrollTo(0,0)}}
+
+/* ================= routing ================= */
+function goHome(){if(location.hash&&location.hash!=='#')location.hash='';else route()}
+function route(){
+  cleanup();
+  const h=location.hash.slice(1),m=h.match(/^station-(\d+)$/);
+  if(m&&+m[1]>=1&&+m[1]<=NS)station(+m[1]);else if(h==='pruefung')exam();else if(h==='lexikon')lexikon();else home();
+  scrollTo(0,0)}
+$('#home').onclick=goHome;
+$('#snd').onclick=()=>{st.sound=!st.sound;save();sndIcon()};
+addEventListener('hashchange',route);
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>st);
+const start=d=>{if(d&&d.done)Object.assign(st,d);else loadLS();sndIcon();updPts();route()};
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
